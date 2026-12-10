@@ -1,0 +1,36 @@
+%% Generating Data
+
+parameters;
+
+T_end = 20;
+
+nTrain = 6;
+nValidation = 2;
+nTest = 2;
+
+Data.train = generate_data(P, 'train', nTrain, T_end, 42);
+
+Data.validation = generate_data(P, 'validation', nValidation, T_end; 142);
+
+Data.test = generate_data(P, 'test', nTest, T_end, 242);
+
+Data.Ts = P.Ts;
+
+names = {'train', 'validation', 'test'};
+
+for i = 1:length(names)
+
+    D = Data.(names{1});
+
+    % Displaying dataset info
+
+end
+
+Omega = [Data.train.X;
+         Data.train.U];
+
+%% SVD
+
+[~,S,~] = svd(Omage, "econ");
+
+singular_values = diad(s)
