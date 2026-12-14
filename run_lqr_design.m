@@ -15,8 +15,18 @@ phi_error_scale = deg2rad(10);
 p_scale = deg2rad(60);
 u_scale = deg2rad(20);
 
-Q = diag([1/phi_error_scale^2, 1/p_scale^2]);
-R = 1/u_scale^2;
+% Baseline weights
+Q0 = diag([1/phi_error_scale^2, 1/p_scale^2]);
+R0 = 1/u_scale^2;
+
+% Selected multipliers from grid search
+alpha_phi = 2;
+alpha_p = 0.5;
+alpha_u = 2;
+
+% Optimized weighting matrices
+Q = diag([alpha_phi*Q0(1,1), alpha_p*Q0(2,2)]);
+R = alpha_u*R0;
 
 % Design LQR Controller
 [K, S, info] = lqr_design(A, B, Q, R);
