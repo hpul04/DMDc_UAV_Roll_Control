@@ -1,13 +1,5 @@
 # Data-Driven Identification and LQR Control of Fixed-Wing UAV Roll Dynamics
 
-A MATLAB implementation of **Dynamic Mode Decomposition with control (DMDc)** for identifying fixed-wing unmanned aerial vehicle (UAV) roll dynamics from input–state data, designing a discrete-time Linear Quadratic Regulator (LQR), and comparing its performance against a conventional PID controller.
-
-This repository was developed collaboratively by two students as a term project for a Data-Driven Control course at Istanbul Technical University (ITU). It includes the modeling, identification, controller design, simulation, robustness evaluation, and physical animation stages of the study.
-
-## Overview
-
-## Simulation Demo
-
 <p align="center">
   <img src="animations/UAV_LQR_vs_PID.gif" width="850" alt="UAV Roll Control Animation">
 </p>
@@ -16,21 +8,29 @@ This repository was developed collaboratively by two students as a term project 
   <em>DMDc-based LQR vs conventional PID under multiple-step roll reference commands.</em>
 </p>
 
+A MATLAB implementation of **Dynamic Mode Decomposition with control (DMDc)** for identifying fixed-wing UAV roll dynamics from input–state data, designing a Linear Quadratic Regulator (LQR), and comparing its performance against a conventional PID controller.
+
+This repository was developed by two students as a term project for a **Data-Driven Control course at Istanbul Technical University (ITU)**. It includes the modeling, identification, controller design, simulation, robustness evaluation, and  animation stages of the study.
+
+## Overview
+
 The objective is to investigate whether a model identified from simulated input–state measurements can provide a suitable foundation for feedback control without using the physical state-space matrices directly in the LQR design.
 
 The workflow is:
-
 ```mermaid
-flowchart TD
-    A[Physical roll dynamics] --> B[RK4 and data generation]
-    B --> C[Training, validation and test trajectories]
-    C --> D[DMDc identification and rank selection]
-    D --> E[Discrete-time LQR design]
-    A --> F[Conventional PID design]
-    E --> G[Nominal closed-loop comparison]
+flowchart LR
+    A[Physical Roll Dynamics] --> B[Data Generation]
+    B --> C[Dataset Split<br/>Train / Validation / Test]
+    C --> D[DMDc Identification]
+    D --> E[LQR Controller Design]
+
+    A --> F[PID Controller Design]
+
+    E --> G[Nominal Comparison]
     F --> G
-    G --> H[Robustness analysis]
-    H --> I[Data-driven physical animation]
+
+    G --> H[Robustness Analysis]
+    H --> I[3D UAV Animation]
 ```
 
 The DMDc estimator, Riccati iteration, PID controller, RK4 integrator, and performance metrics are implemented explicitly in MATLAB rather than relying on dedicated system identification or control design solvers.
@@ -150,7 +150,7 @@ Key observations:
 ├── data/          # Generated datasets
 ├── results/       # Identified models, controllers, metrics, and figures/
 ├── animations/    # Generated MP4 / GIF
-└── docs/          # Project documentation,
+└── docs/          # Project documentation
 ```
 
 The output directories are created by `setup_project.m` when needed. Generated files do not have to be committed to reproduce the study.
