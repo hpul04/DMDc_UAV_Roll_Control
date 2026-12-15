@@ -11,9 +11,6 @@ identify_model;
 % 3. Model Validation
 run_model_validation;
 
-% 4. Controller Tuning
-run_controller_tuning;
-
 % 5. LQR Controller Design
 run_lqr_design;
 

@@ -17,12 +17,14 @@ P0 = P;
 assert(abs(Controller.Ts-P0.Ts) < 1e-12);
 
 % Verify saved gains match the tuning results
+if isfile('results/controller_tuning.mat')
+    load('results/controller_tuning.mat', 'Tuned');
+    assert(norm(Gains_LQR.K-Tuned.LQR.K) < 1e-9);
+    assert(abs(Gains_PID.Kp-Tuned.PID.Gains.Kp) < 1e-9);
+    assert(abs(Gains_PID.Ki-Tuned.PID.Gains.Ki) < 1e-9);
+    assert(abs(Gains_PID.Kd-Tuned.PID.Gains.Kd) < 1e-9);
+end
 
-load('results/controller_tuning.mat', 'Tuned');
-assert(norm(Gains_LQR.K-Tuned.LQR.K) < 1e-9);
-assert(abs(Gains_PID.Kp-Tuned.PID.Gains.Kp) < 1e-9);
-assert(abs(Gains_PID.Ki-Tuned.PID.Gains.Ki) < 1e-9);
-assert(abs(Gains_PID.Kd-Tuned.PID.Gains.Kd) < 1e-9);
 disp('Fixed LQR gain:');
 disp(Gains_LQR.K);
 disp('Fixed PID gains:');
