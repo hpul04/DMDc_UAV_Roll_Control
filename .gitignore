@@ -1,0 +1,12 @@
+# MATLAB temporary files
+*.asv
+*.autosave
+*.m~
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
