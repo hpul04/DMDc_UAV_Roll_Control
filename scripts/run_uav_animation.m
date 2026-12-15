@@ -104,30 +104,35 @@ fig = figure( ...
     'Position',[40 40 1000 636], ...
     'Resize','off');
 
-layout = tiledlayout(fig,3,2, ...
-    'TileSpacing','compact', ...
-    'Padding','compact');
-
-main_title = title(layout, ...
-    'DMDc-LQR vs Conventional PID');
-
-main_title.FontSize = 13;
+% Reserve separate, non-overlapping normalized figure regions.
+% [left bottom width height] in figure coordinates.
+main_title = annotation(fig,'textbox',[0.02 0.952 0.96 0.043], ...
+    'String','DMDc-LQR vs Conventional PID', ...
+    'EdgeColor','none','FontSize',12, ...
+    'HorizontalAlignment','center','VerticalAlignment','middle', ...
+    'FitBoxToText','off','Interpreter','none','Margin',0);
 
 %% 6. Create three-dimensional UAV axes
 
-ax1 = nexttile(layout,1);
+ax1 = axes('Parent',fig,'Units','normalized', ...
+    'Position',[0.035 0.595 0.43 0.245], ...
+    'PositionConstraint','innerposition');
 
 H_LQR = create_uav( ...
-    ax1,P0.b,color_LQR, [0.07 0.85 0.40 0.10]);
+    ax1,P0.b,color_LQR,[0.025 0.852 0.45 0.093]);
 
-ax2 = nexttile(layout,2);
+ax2 = axes('Parent',fig,'Units','normalized', ...
+    'Position',[0.535 0.595 0.43 0.245], ...
+    'PositionConstraint','innerposition');
 
 H_PID = create_uav( ...
-    ax2,P0.b,color_PID, [0.53 0.85 0.40 0.10]);
+    ax2,P0.b,color_PID,[0.525 0.852 0.45 0.093]);
 
 %% 7. Reference tracking graph
 
-ax3 = nexttile(layout,3,[1 2]);
+ax3 = axes('Parent',fig,'Units','normalized', ...
+    'Position',[0.10 0.335 0.86 0.205], ...
+    'PositionConstraint','innerposition');
 
 hold(ax3,'on');
 
@@ -171,7 +176,9 @@ grid(ax3,'on');
 
 %% 8. Aileron control input graph
 
-ax4 = nexttile(layout,5,[1 2]);
+ax4 = axes('Parent',fig,'Units','normalized', ...
+    'Position',[0.10 0.075 0.86 0.19], ...
+    'PositionConstraint','innerposition');
 
 hold(ax4,'on');
 
@@ -286,9 +293,9 @@ try
 
         if k == N+1
 
-            status_LQR = [status_LQR ' (last input)'];
+            status_LQR = [status_LQR ' (last)'];
 
-            status_PID = [status_PID ' (last input)'];
+            status_PID = [status_PID ' (last)'];
 
         end
 
@@ -298,10 +305,8 @@ try
             'DMDc-Based LQR'
             sprintf('Roll: %+.2f deg | Rate: %+.2f deg/s', ...
                 phi_LQR(k),p_LQR(k))
-            sprintf('Ref: %+.1f | Error: %+.3f deg', ...
-                ref_deg(k),error_LQR)
-            sprintf('Aileron: %+.2f deg | %s', ...
-                u_LQR(ku),status_LQR)
+            sprintf('Ref/Err/Ail (deg): %+.1f / %+.2f / %+.2f | %s', ...
+                ref_deg(k),error_LQR,u_LQR(ku),status_LQR)
         };
 
         %% Update PID information
@@ -309,12 +314,10 @@ try
         H_PID.info.String = {
             'Conventional PID'
             sprintf('Roll: %+.2f deg | Rate: %+.2f deg/s', ...
-                phi_PID(k),p_PID(k))
-            sprintf('Ref: %+.1f | Error: %+.3f deg', ...
-                ref_deg(k),error_PID)
-            sprintf('Aileron: %+.2f deg | %s', ...
-                u_PID(ku),status_PID)
-        };
+            phi_PID(k),p_PID(k))
+            sprintf('Ref/Err/Ail (deg): %+.1f / %+.2f / %+.2f | %s', ...
+            ref_deg(k),error_PID,u_PID(ku),status_PID)
+            };
 
         %% Update roll angle graphs
 
@@ -510,6 +513,8 @@ function H = create_uav(ax,wingspan,accent, info_position)
 hold(ax,'on');
 
 halfspan = wingspan/2;
+H.halfspan = halfspan;
+H.z_offset = 0; % Shared display offset for body and reference lines.
 
 %% Create common body transformation
 
@@ -641,10 +646,10 @@ end
 
 horizon_width = 1.12*halfspan;
 
-plot3(ax, ...
+H.horizon = plot3(ax, ...
     [-0.95 -0.95], ...
     [-horizon_width horizon_width], ...
-    [0 0], ...
+    [H.z_offset H.z_offset], ...
     '--','Color',[0.65 0.65 0.65], ...
     'LineWidth',1.2);
 
@@ -653,7 +658,7 @@ plot3(ax, ...
 H.reference = plot3(ax, ...
     [-0.98 -0.98], ...
     [-horizon_width horizon_width], ...
-    [0 0], ...
+    [H.z_offset H.z_offset], ...
     '--','Color',[0.85 0.55 0.10], ...
     'LineWidth',1.8);
 
@@ -664,13 +669,13 @@ axis(ax,'vis3d');
 
 xlim(ax,[-1.05 0.9]);
 ylim(ax,[-1.2*halfspan 1.2*halfspan]);
-zlim(ax,[-1.0 1.0]);
+zlim(ax,H.z_offset+[-1.15 1.15]);
 
-% Fixed camera configuration
-campos(ax,[-8 -4 3]);
-camtarget(ax,[0 0 0]);
+% Identical cameras centered on the shared roll axis.
+campos(ax,[-8 -4 3+H.z_offset]);
+camtarget(ax,[0 0 H.z_offset]);
 camup(ax,[0 0 1]);
-camva(ax,12);
+camva(ax,10);
 
 camproj(ax,'orthographic');
 
@@ -683,6 +688,7 @@ H.info = annotation( ...
     'textbox',info_position, ...
     'String','', ...
     'EdgeColor','none', ...
+    'BackgroundColor','w', ...
     'Color',accent, ...
     'FontSize',9, ...
     'FontWeight','bold', ...
@@ -690,9 +696,8 @@ H.info = annotation( ...
     'VerticalAlignment','top', ...
     'FitBoxToText','off', ...
     'Interpreter','none', ...
-    'Margin',0);
+    'Margin',2);
 
-H.halfspan = halfspan;
 
 end
 
@@ -747,7 +752,7 @@ s = sin(phi);
 T = [
     1   0   0   0
     0   c  -s   0
-    0   s   c   0
+    0   s   c   H.z_offset
     0   0   0   1
 ];
 
@@ -774,7 +779,7 @@ y = [-width width];
 
 set(H.reference, ...
     'YData',y*cos(phi_ref), ...
-    'ZData',y*sin(phi_ref));
+    'ZData',y*sin(phi_ref)+H.z_offset);
 
 end
 
