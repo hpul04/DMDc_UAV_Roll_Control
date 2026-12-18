@@ -1,0 +1,91 @@
+\section{AI Prompt Log}
+\label{app:ai-prompt-log}
+
+\subsection{Declaration of AI Usage}
+
+OpenAI ChatGPT was used as an artificial intelligence (AI) assistant throughout the development of the term project entitled \emph{Data-Driven Identification and LQR Control of Fixed-Wing UAV Roll Dynamics}. AI assistance supported theoretical understanding, mathematical derivations, algorithm development, MATLAB programming, debugging, numerical validation methodology, visualization, and technical documentation.
+
+The MATLAB implementation was developed through an iterative process involving student-written code, AI-generated code suggestions and examples, student modifications, debugging, and numerical verification. The project authors actively participated in the implementation of the algorithms, execution of simulations, correction of implementation errors, evaluation of numerical outputs, and engineering decision-making.
+
+AI assistance was utilized in several stages of the project, including the physical modeling of UAV roll dynamics, Dynamic Mode Decomposition with Control (DMDc), discrete-time Linear Quadratic Regulator (LQR) design, conventional Proportional--Integral--Derivative (PID) control, controller tuning, robustness analysis, and physical animation.
+
+The following prompt log is a reconstructed and condensed record of representative AI interactions organized according to the chronological stages of project development. The prompts are not verbatim conversation transcripts. They summarize the principal technical questions, the corresponding AI assistance, and the implementation and verification activities reported by the project authors.
+
+The numerical results reported in this project were obtained from MATLAB simulations. The project authors retain responsibility for the final implementation, engineering decisions, numerical results, interpretations, and technical documentation.
+
+\subsection{AI Prompt Log}
+
+Table~\ref{tab:ai-prompt-log} summarizes the representative interactions and the corresponding student implementation and verification activities.
+
+\begin{landscape}
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{longtable}{@{}L{0.035\linewidth}L{0.145\linewidth}L{0.255\linewidth}L{0.245\linewidth}L{0.245\linewidth}@{}}
+\caption{Representative AI interactions and corresponding student implementation and verification activities.}
+\label{tab:ai-prompt-log}\\
+\toprule
+\textbf{ID} & \textbf{Project stage} & \textbf{Representative prompt} & \textbf{AI assistance} & \textbf{Student implementation and verification} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\tablename~\thetable\ (continued)}\\
+\toprule
+\textbf{ID} & \textbf{Project stage} & \textbf{Representative prompt} & \textbf{AI assistance} & \textbf{Student implementation and verification} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r@{}}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+01 & Project Definition & How can DMDc be applied to fixed-wing UAV roll dynamics? & Suggested the project scope, identification methodology, and control architecture. & Selected the physical system, project scope, and control objectives. \\
+02 & Physical Modeling & How can the linear roll dynamics of a fixed-wing UAV be derived? & Explained aerodynamic equations, modeling assumptions, and state-space representation. & Implemented the physical roll dynamics model in MATLAB. \\
+03 & System Parameters & How are roll damping and aileron control effectiveness coefficients calculated from aerodynamic parameters? & Provided mathematical derivations, parameter definitions, and dimensional consistency guidance. & Calculated and defined the physical system parameters in MATLAB. \\
+04 & Numerical Integration & How can the fourth-order Runge--Kutta method be implemented manually for UAV roll dynamics? & Explained the RK4 formulation and provided algorithm and MATLAB code examples. & Implemented and tested the numerical integration algorithm. \\
+05 & Data Generation & How should independent training, validation, and test trajectories be generated for DMDc identification? & Suggested excitation signals, trajectory generation procedures, dataset separation, and reproducibility practices. & Implemented the data generation procedure and generated independent datasets in MATLAB. \\
+06 & DMDc Identification & How can Dynamic Mode Decomposition with Control be implemented manually using singular value decomposition? & Provided mathematical derivations, SVD-based identification procedures, matrix operations, and MATLAB code suggestions. & Implemented the DMDc algorithm and evaluated the identified state-space matrices. \\
+07 & Model Validation & How should one-step and free-run prediction accuracy be evaluated? & Explained prediction procedures, validation methodology, and error metrics. & Executed independent validation and test simulations and evaluated prediction errors. \\
+08 & Rank Selection & How can the appropriate DMDc truncation rank be selected using validation data? & Explained singular value analysis, rank truncation, and validation-based model selection. & Compared candidate ranks and selected a truncation rank of three based on validation performance. \\
+09 & LQR Design & How can a discrete-time LQR controller be implemented without using MATLAB's built-in \texttt{dlqr} or \texttt{dare} functions? & Explained LQR theory, the discrete algebraic Riccati equation, iterative solution procedures, and MATLAB implementation examples. & Implemented the iterative Riccati solver and verified convergence, controllability, and closed-loop eigenvalues. \\
+10 & PID Design & How can a conventional PID controller be designed using pole placement for UAV roll dynamics? & Provided characteristic polynomial derivations, PID gain calculation procedures, and derivative-on-measurement formulations. & Implemented the PID controller and evaluated its closed-loop response. \\
+11 & Anti-Windup & How can integral windup be prevented when the aileron actuator reaches its saturation limits? & Explained conditional integration anti-windup and suggested implementation logic. & Implemented and tested actuator saturation and anti-windup logic. \\
+12 & Performance Metrics & Which performance metrics should be used for a fair comparison between DMDc-based LQR and conventional PID? & Provided definitions and calculation methods for tracking RMSE, settling time, overshoot, steady-state error, control effort, and constraint violations. & Calculated controller performance metrics using MATLAB simulation data. \\
+13 & Controller Tuning & How can LQR weighting matrices and PID gains be tuned systematically using grid search? & Suggested candidate parameters, objective functions, feasibility constraints, and grid search procedures. & Executed the parameter search, evaluated candidate controllers, and applied the selected controller settings. \\
+14 & Implementation Debugging & Why does the PID controller produce unexpected results during controller tuning? & Assisted in identifying an implementation error involving the integral control term. & Corrected the PID implementation and repeated the tuning simulations. \\
+15 & Robustness Scenario Design & Which scenarios should be considered to evaluate the robustness of the LQR and PID controllers? & Proposed parameter uncertainty, external disturbances, measurement noise, and time-varying reference scenarios. & Reviewed and approved eight robustness scenario categories before implementation. \\
+16 & Parameter Uncertainty & How can $\pm20\%$ uncertainty in roll damping and control effectiveness be simulated? & Explained parameter perturbation, combined uncertainty cases, and fixed-gain comparison strategies. & Executed nine nominal and uncertain parameter cases for each controller. \\
+17 & Disturbance Rejection & How can constant and temporary external disturbances be introduced and evaluated? & Suggested disturbance profiles, recovery time definitions, and steady-state error interpretation methods. & Performed disturbance simulations and evaluated controller responses. \\
+18 & Measurement Noise & How can a fair Monte Carlo measurement noise robustness analysis be conducted? & Explained Gaussian noise generation, paired noise realizations, reproducible random seeds, and statistical performance evaluation. & Executed 20 Monte Carlo trials for each controller and evaluated tracking performance and control input variation. \\
+19 & Multiple-Step Reference Tracking & How can controller performance be evaluated under multiple-step roll reference commands? & Suggested reference trajectory design, segment-based settling time calculations, and overshoot definitions. & Implemented the reference trajectory and evaluated individual tracking responses. \\
+20 & Results Interpretation & How should the differences between LQR and PID performance be interpreted mathematically and physically? & Assisted in interpreting tracking accuracy, disturbance rejection, control effort, noise sensitivity, and robustness results. & Generated MATLAB simulation results and reviewed the comparative performance of both controllers. \\
+21 & Physical Animation & How can a three-dimensional fixed-wing UAV animation be synchronized with actual MATLAB simulation data? & Provided aircraft geometry construction methods, rotation matrix formulations, visualization techniques, and animation code examples. & Integrated and executed the physical animation using simulated roll angles, roll rates, reference commands, and aileron inputs. \\
+22 & Animation Debugging & How can overlapping information text, aircraft geometry, and reference lines be corrected in the MATLAB animation? & Suggested figure layout modifications, annotation positioning, and coordinate transformation improvements. & Applied visualization modifications and inspected the generated animation frames. \\
+23 & Video Export & How can MATLAB animation outputs be exported as compact GIF and MP4 files? & Provided guidance on MATLAB VideoWriter, GIF generation, FFmpeg commands, and H.264 video encoding. & Configured animation export settings and worked on video conversion and file size reduction. \\
+24 & Repository Organization & How should the MATLAB project files be organized to improve readability and reproducibility? & Suggested a repository hierarchy, MATLAB path configuration, setup scripts, and a sequential execution pipeline. & Organized the source files into functional directories and integrated the project execution scripts. \\
+25 & Technical Documentation & How can the project be documented for a public GitHub repository and an academic technical report? & Assisted with README organization, workflow diagrams, technical writing, reference formatting, and report drafting. & Participated in preparing and adapting the project documentation. \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection{Evaluation of AI Assistance}
+
+The use of AI assistance contributed to both the educational and technical development of the project. It supported the understanding of aerodynamic modeling, SVD-based system identification, numerical integration, optimal control theory, conventional feedback control, and quantitative robustness evaluation.
+
+During the implementation stage, AI provided mathematical explanations, algorithm formulations, MATLAB code suggestions, and debugging assistance. These contributions supported the development of the manually implemented RK4 integration algorithm, DMDc identification procedure, iterative Riccati equation solver, and PID controller with conditional integration anti-windup.
+
+AI assistance also supported the design of the experimental methodology, including independent dataset generation, validation-based rank selection, grid search-based controller tuning, and robustness analysis. The robustness evaluation comprised eight scenario categories and a total of 64 simulations, as described in the project development record.
+
+The numerical evaluation of the identified model and the implemented controllers was performed through MATLAB simulations. AI-generated explanations and code suggestions were incorporated into an iterative engineering workflow involving implementation, simulation, debugging, modification, and evaluation of numerical outputs. AI-generated suggestions alone were not considered sufficient evidence of model accuracy, controller performance, or closed-loop stability.
+
+In addition to algorithm development, AI assisted in constructing a three-dimensional physical visualization synchronized with simulation data, organizing the MATLAB repository, preparing reproducibility instructions, and drafting technical documentation.
+
+The primary value of AI assistance was its ability to support theoretical learning, facilitate algorithm development, identify potential implementation errors, and improve the organization and presentation of technical material. However, AI-generated content may contain mathematical inaccuracies, inappropriate assumptions, or programming errors. Consequently, its outputs require critical evaluation and numerical verification before being incorporated into an engineering project.
+
+This appendix was itself prepared with AI-assisted technical writing using the supplied record of representative interactions. The reconstructed prompt log is intended to document the nature and extent of AI assistance transparently rather than provide an exact historical transcript. Implementation and verification activities are described according to the supplied development record; they have not been independently audited against the original conversation history. No individual contribution assignments are inferred from this record.
+
+The project authors acknowledge the use of AI-generated code suggestions, mathematical explanations, debugging guidance, and documentation drafts throughout the project. Final responsibility for the correctness, reproducibility, implementation, engineering decisions, numerical results, scientific interpretations, and submitted documentation remains with the project authors.
