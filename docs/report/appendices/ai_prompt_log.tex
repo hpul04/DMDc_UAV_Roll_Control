@@ -3,13 +3,13 @@
 
 \subsection{Declaration of AI Usage}
 
-OpenAI ChatGPT was used as an artificial intelligence (AI) assistant throughout the development of the term project entitled \emph{Data-Driven Identification and LQR Control of Fixed-Wing UAV Roll Dynamics}. AI assistance supported theoretical understanding, mathematical derivations, algorithm development, MATLAB programming, debugging, numerical validation methodology, visualization, and technical documentation.
+OpenAI ChatGPT was used as an AI assistant throughout the development of the term project entitled \emph{Data-Driven Identification and LQR Control of Fixed-Wing UAV Roll Dynamics}. AI assistance supported theoretical understanding, algorithm development, MATLAB programming, debugging, numerical validation methodology, visualization, and technical documentation.
 
 The MATLAB implementation was developed through an iterative process involving student-written code, AI-generated code suggestions and examples, student modifications, debugging, and numerical verification. The project authors actively participated in the implementation of the algorithms, execution of simulations, correction of implementation errors, evaluation of numerical outputs, and engineering decision-making.
 
 AI assistance was utilized in several stages of the project, including the physical modeling of UAV roll dynamics, Dynamic Mode Decomposition with Control (DMDc), discrete-time Linear Quadratic Regulator (LQR) design, conventional Proportional--Integral--Derivative (PID) control, controller tuning, robustness analysis, and physical animation.
 
-The following prompt log is a reconstructed and condensed record of representative AI interactions organized according to the chronological stages of project development. The prompts are not verbatim conversation transcripts. They summarize the principal technical questions, the corresponding AI assistance, and the implementation and verification activities reported by the project authors.
+The following prompt log is a reconstructed and condensed record of representative AI interactions organized according to the chronological stages of project development. The prompts are not verbatim conversation transcripts. They summarize the principal technical questions.
 
 The numerical results reported in this project were obtained from MATLAB simulations. The project authors retain responsibility for the final implementation, engineering decisions, numerical results, interpretations, and technical documentation.
 
@@ -27,7 +27,7 @@ Table~\ref{tab:ai-prompt-log} summarizes the representative interactions and the
 \renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \begin{longtable}{@{}L{0.035\linewidth}L{0.145\linewidth}L{0.255\linewidth}L{0.245\linewidth}L{0.245\linewidth}@{}}
-\caption{Representative AI interactions and corresponding student implementation and verification activities.}
+\caption{Representative AI interactions}
 \label{tab:ai-prompt-log}\\
 \toprule
 \textbf{ID} & \textbf{Project stage} & \textbf{Representative prompt} & \textbf{AI assistance} & \textbf{Student implementation and verification} \\
@@ -72,20 +72,3 @@ Table~\ref{tab:ai-prompt-log} summarizes the representative interactions and the
 \endgroup
 \end{landscape}
 
-\subsection{Evaluation of AI Assistance}
-
-The use of AI assistance contributed to both the educational and technical development of the project. It supported the understanding of aerodynamic modeling, SVD-based system identification, numerical integration, optimal control theory, conventional feedback control, and quantitative robustness evaluation.
-
-During the implementation stage, AI provided mathematical explanations, algorithm formulations, MATLAB code suggestions, and debugging assistance. These contributions supported the development of the manually implemented RK4 integration algorithm, DMDc identification procedure, iterative Riccati equation solver, and PID controller with conditional integration anti-windup.
-
-AI assistance also supported the design of the experimental methodology, including independent dataset generation, validation-based rank selection, grid search-based controller tuning, and robustness analysis. The robustness evaluation comprised eight scenario categories and a total of 64 simulations, as described in the project development record.
-
-The numerical evaluation of the identified model and the implemented controllers was performed through MATLAB simulations. AI-generated explanations and code suggestions were incorporated into an iterative engineering workflow involving implementation, simulation, debugging, modification, and evaluation of numerical outputs. AI-generated suggestions alone were not considered sufficient evidence of model accuracy, controller performance, or closed-loop stability.
-
-In addition to algorithm development, AI assisted in constructing a three-dimensional physical visualization synchronized with simulation data, organizing the MATLAB repository, preparing reproducibility instructions, and drafting technical documentation.
-
-The primary value of AI assistance was its ability to support theoretical learning, facilitate algorithm development, identify potential implementation errors, and improve the organization and presentation of technical material. However, AI-generated content may contain mathematical inaccuracies, inappropriate assumptions, or programming errors. Consequently, its outputs require critical evaluation and numerical verification before being incorporated into an engineering project.
-
-This appendix was itself prepared with AI-assisted technical writing using the supplied record of representative interactions. The reconstructed prompt log is intended to document the nature and extent of AI assistance transparently rather than provide an exact historical transcript. Implementation and verification activities are described according to the supplied development record; they have not been independently audited against the original conversation history. No individual contribution assignments are inferred from this record.
-
-The project authors acknowledge the use of AI-generated code suggestions, mathematical explanations, debugging guidance, and documentation drafts throughout the project. Final responsibility for the correctness, reproducibility, implementation, engineering decisions, numerical results, scientific interpretations, and submitted documentation remains with the project authors.
