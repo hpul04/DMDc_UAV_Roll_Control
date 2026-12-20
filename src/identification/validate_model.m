@@ -60,7 +60,7 @@ for j = 1:D.nTraj
     E_free_all(:,idx) = E_free;
 
     offset = offset + N;
-    V.traj(j).rmse_one = sqrt(mean(E_one.^2.2));
+    V.traj(j).rmse_one = sqrt(mean(E_one.^2,2));
     V.traj(j).rmse_free = sqrt(mean(E_free.^2,2));
 end
 
