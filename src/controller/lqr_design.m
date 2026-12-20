@@ -61,7 +61,7 @@ for i = 1:max_iter
     % relative converge error
     error = norm(S_new-S, 'fro') / ...
         max(1, norm(S_new, 'fro'));
-    error_history(1) = error;
+    error_history(i) = error;
 
     %update matrix
     S = S_new;

@@ -18,11 +18,27 @@ Data.Ts = P.Ts;
 
 names = {'train', 'validation', 'test'};
 
+expected_samples = [6000, 2000, 2000];
+
 for i = 1:length(names)
 
-    D = Data.(names{1});
+    D = Data.(names{i});
 
-    % Displaying dataset info
+    assert(isequal(size(D.X), ...
+        [2, expected_samples(i)]));
+
+    assert(isequal(size(D.Xp), ...
+        [2, expected_samples(i)]));
+
+    assert(isequal(size(D.U), ...
+        [1, expected_samples(i)]));
+
+    assert(all(isfinite(D.X(:))));
+    assert(all(isfinite(D.Xp(:))));
+    assert(all(isfinite(D.U(:))));
+
+    assert(D.input_violations == 0);
+    assert(D.roll_violations == 0);
 
 end
 
