@@ -72,8 +72,6 @@ if ~exist(dataDir, 'dir')
     mkdir(dataDir);
 end
 
-save(fullfile(dataDir, 'uav_roll_datasets.mat'), 'Data');
-
 save('data/uav_roll_datasets.mat', 'Data');
 disp('Dataset file saved successfully.');
 
