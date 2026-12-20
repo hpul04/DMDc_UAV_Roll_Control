@@ -3,6 +3,9 @@
 *.autosave
 *.m~
 
+# .avi file
+*.avi
+
 # Temporary files
 *.tmp
 *.log
