@@ -1,0 +1,2662 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{flafter} % Prevent a float from appearing before its source position.
+\usepackage{placeins} % Use explicit barriers after related float groups.
+\usepackage{array,booktabs,longtable}
+\usepackage{pdflscape}
+
+% Allow figures and tables to fit on text pages without excessive whitespace.
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.70}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{2em}
+
+
+% ================================================================
+% Modern Engineering report typography and layout (formatting only)
+% Compatible with the existing figures/ and appendices/ directories.
+% ================================================================
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage{libertinus}
+    \usepackage{sourcesanspro}
+    \usepackage{inconsolata}
+\else
+    \usepackage{fontspec}
+    \usepackage{unicode-math}
+    \setmainfont{Libertinus Serif}
+    \setsansfont{Source Sans Pro}
+    \setmonofont{Inconsolata}
+    \setmathfont{Libertinus Math}
+\fi
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{etoolbox}
+
+\definecolor{ReportNavy}{HTML}{17365D}
+\definecolor{ReportSlate}{HTML}{334155}
+\definecolor{ReportMuted}{HTML}{64748B}
+\definecolor{ReportRule}{HTML}{CBD5E1}
+\definecolor{ReportRow}{HTML}{F1F5F9}
+\definecolor{ReportTableHeader}{HTML}{DCE7F1}
+\definecolor{ReportCodeBG}{HTML}{F6F8FB}
+\definecolor{ReportCodeComment}{HTML}{38735F}
+\definecolor{ReportCodeString}{HTML}{9A453A}
+
+% Body text: modest leading, paragraph spacing and no first-line indent.
+\setstretch{1.06}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{5pt plus 2pt minus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 1pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+% Section hierarchy: restrained navy accents and sans-serif headings.
+\titleformat{\section}
+    {\normalfont\sffamily\bfseries\Large\color{ReportNavy}}
+    {\thesection}{0.75em}{}
+    [\vspace{0.45ex}{\color{ReportRule}\titlerule[0.65pt]}]
+\titleformat{\subsection}
+    {\normalfont\sffamily\bfseries\large\color{ReportSlate}}
+    {\thesubsection}{0.70em}{}
+\titleformat{\subsubsection}
+    {\normalfont\sffamily\bfseries\normalsize\color{ReportSlate}}
+    {\thesubsubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus 0.8ex minus 0.3ex}{1.35ex}
+\titlespacing*{\subsection}{0pt}{2.0ex plus 0.5ex minus 0.2ex}{0.85ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.4ex}{0.65ex}
+
+% Header and footer. No new report sections or cover page.
+\setlength{\headheight}{15pt}
+\setlength{\headsep}{6mm}
+\setlength{\footskip}{12mm}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\fancyhead[L]{\sffamily\bfseries\small\color{ReportNavy} DMDc UAV Roll Control}
+\fancyfoot[L]{\sffamily\footnotesize\color{ReportMuted} Data-Driven Control}
+\fancyfoot[R]{\sffamily\bfseries\small\color{ReportNavy}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ReportRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{ReportRule}\leaders\hrule height \footrulewidth\hfill}}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[R]{\sffamily\bfseries\small\color{ReportNavy}\thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+}
+% Landscape appendix pages retain a simple page number.
+\AtBeginEnvironment{landscape}{\clearpage\pagestyle{plain}}
+\AfterEndEnvironment{landscape}{\pagestyle{fancy}}
+
+% Captions and tables: preserve labels, values, and column definitions.
+\captionsetup{
+    font={small,sf},
+    labelfont={bf,color=ReportNavy},
+    textfont={color=ReportSlate},
+    labelsep=colon,
+    justification=centering,
+    singlelinecheck=true,
+    skip=7pt
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\renewcommand{\arraystretch}{1.12}
+\AtBeginEnvironment{tabular}{\sffamily\small\rowcolors{2}{ReportRow}{white}}
+\AtBeginEnvironment{longtable}{\sffamily}
+\setlength{\heavyrulewidth}{0.65pt}
+\setlength{\lightrulewidth}{0.40pt}
+
+% MATLAB code: the listing contents remain verbatim and unchanged.
+\lstdefinestyle{reportmatlab}{
+    language=Matlab,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{ReportNavy}\bfseries,
+    commentstyle=\color{ReportCodeComment},
+    stringstyle=\color{ReportCodeString},
+    backgroundcolor=\color{ReportCodeBG},
+    rulecolor=\color{ReportRule},
+    frame=single,
+    framerule=0.4pt,
+    framesep=5pt,
+    numbers=left,
+    numberstyle=\scriptsize\sffamily\color{ReportMuted},
+    numbersep=8pt,
+    xleftmargin=22pt,
+    framexleftmargin=15pt,
+    xrightmargin=3pt,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    upquote=true,
+    aboveskip=8pt,
+    belowskip=8pt,
+    captionpos=t
+}
+\lstset{style=reportmatlab}
+
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\begin{center}
+
+    {\color{ReportNavy}\rule{\textwidth}{1pt}}
+
+    \vspace{5mm}
+
+    {\sffamily\bfseries\LARGE\color{ReportNavy}
+    Data-Driven Identification and LQR Control\\[2mm]
+    of Fixed-Wing UAV Roll Dynamics\par}
+
+    \vspace{3mm}
+
+    {\large\itshape\color{ReportSlate}
+    A Comparative Study with Conventional PID Control}
+
+    \vspace{5mm}
+
+    {\sffamily\bfseries\large
+    Hasan Pul \quad \quad Zeynep Azra Doğan}
+
+    \vspace{2mm}
+
+    {\sffamily\small\color{ReportMuted}
+    Fall Semester 2026--2027}
+
+    \vspace{4mm}
+
+    {\color{ReportNavy}\rule{\textwidth}{1pt}}
+\end{center}
+
+\vspace{3mm}
+
+\section*{Abstract}
+\markright{Abstract}
+This study investigates data-driven identification and feedback control of the
+roll dynamics of a fixed-wing unmanned aerial vehicle (UAV). A reduced-order
+physical model is integrated using the fourth-order Runge--Kutta method to
+generate independent training, validation, and test trajectories. Dynamic Mode
+Decomposition with Control (DMDc) identifies a discrete-time state-space model,
+with validation-based rank selection yielding a full-rank model. A Linear
+Quadratic Regulator (LQR) is designed from the identified matrices and compared
+with a conventional model-based Proportional--Integral--Derivative (PID)
+controller. Both controllers are tuned systematically and evaluated on the
+original physical plant. In nominal tracking, the LQR settles in $0.62$~s
+compared with $0.66$~s for the PID. Across 64 robustness simulations, neither
+controller violates the sampled roll-angle or applied-aileron constraints.
+The LQR exhibits lower mean control-input variation under measurement noise,
+whereas the PID provides stronger persistent-disturbance rejection through
+integral action. The results demonstrate the feasibility of DMDc-based
+feedback control under the investigated simulation conditions.
+
+\noindent\textbf{Keywords:} Dynamic Mode Decomposition with Control (DMDc),
+data-driven control, Linear Quadratic Regulator (LQR), UAV roll dynamics,
+system identification, robustness analysis.
+
+
+
+\section{Introduction and Problem Definition}
+
+This project investigates data-driven identification and feedback control of fixed-wing unmanned aerial vehicle (UAV) roll dynamics. Dynamic Mode Decomposition with Control (DMDc) is used to identify a discrete-time state-space model from input--state data, and a Linear Quadratic Regulator (LQR) is synthesized using the identified matrices. A conventional Proportional--Integral--Derivative (PID) controller provides a model-based comparison.
+
+The study is implemented in MATLAB. A physical roll model generates independent training, validation, and test trajectories. Following DMDc identification and validation-based rank selection, the LQR and PID controllers are designed and tuned using common criteria. Their performance is assessed on the original physical plant under nominal tracking, uncertain parameters, external disturbances, measurement noise, and successive reference changes. A three-dimensional visualization illustrates the simulated aircraft roll motion.
+
+The physical matrices are not directly supplied to the LQR synthesis. Since the identification data are synthetic rather than experimentally measured, the results establish the feasibility of the approach in a controlled simulation environment, not its flight-test accuracy.
+
+\section{Physical Modeling of UAV Roll Dynamics}
+
+\subsection{Reduced-Order Roll Model}
+
+The model describes rotation about the longitudinal body axis at constant nominal airspeed, neglecting translational, pitch, yaw, and lateral-directional coupling. The state vector and control input are
+\begin{equation}
+    x=\begin{bmatrix}\phi\\p\end{bmatrix},\qquad u=\delta_a,
+\end{equation}
+where $\phi$ is the roll angle, $p$ is the body-axis roll rate, and $\delta_a$ is the aileron deflection. Under this approximation, $\dot{\phi}=p$ and $I_{xx}\dot p=M_x$.
+
+Retaining the roll damping and aileron effectiveness terms, the rolling moment is approximated as
+\begin{equation}
+    M_x=\frac12\rho V_a^2Sb
+    \left(C_{\ell_p}\frac{bp}{2V_a}+C_{\ell_{\delta_a}}\delta_a\right).
+\end{equation}
+The physical coefficients are consequently
+\begin{equation}
+    a_p=\frac{\rho V_aSb^2C_{\ell_p}}{4I_{xx}},\qquad
+    b_a=\frac{\rho V_a^2SbC_{\ell_{\delta_a}}}{2I_{xx}}.
+\end{equation}
+With an additive roll acceleration disturbance $d$ (in $\mathrm{rad/s^2}$), the final model is
+\begin{equation}
+    \boxed{
+    \begin{aligned}
+        \dot{\phi} &= p,\\
+        \dot{p} &= a_pp+b_a\delta_a+d.
+    \end{aligned}
+    }
+    \label{eq:roll_dynamics}
+\end{equation}
+
+\subsection{Physical and Aerodynamic Parameters}
+
+The nominal parameters, based on the Aerosonde UAV model \cite{beard2012uav}, are defined in \path{src/plant/parameters.m} within the structure \texttt{P}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Nominal physical and aerodynamic parameters 
+    of the UAV}
+    \label{tab:uav_parameters}
+    \begin{tabular}{clcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Parameter & Description & Value & Unit \\
+        \midrule
+        $I_{xx}$ & Roll moment of inertia & 0.8244 
+        & $\mathrm{kg\,m^2}$ \\
+
+        $S$ & Wing area & 0.55 & $\mathrm{m^2}$ \\
+
+        $b$ & Wingspan & 2.8956 & $\mathrm{m}$ \\
+
+        $\rho$ & Air density & 1.2682 & $\mathrm{kg/m^3}$ \\
+
+        $V_a$ & Nominal airspeed & 25 & $\mathrm{m/s}$ \\
+
+        $C_{\ell_p}$ & Roll damping derivative & -0.26 & -- \\
+
+        $C_{\ell_{\delta_a}}$ & Aileron effectiveness & 0.08 
+        & $\mathrm{rad^{-1}}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The resulting coefficients are $a_p=-11.5277\ \mathrm{s^{-1}}$ and $b_a=61.2479\ \mathrm{s^{-2}}$. The negative damping coefficient opposes roll rate, while positive control effectiveness produces positive acceleration for a positive aileron command.
+
+\subsection{State-Space Representation and Constraints}
+
+The physical state-space representation is
+\begin{equation}
+    \begin{aligned}
+        \dot x &= A_cx+B_cu+Ed,\\
+        y &= Cx+Du.
+    \end{aligned}
+\end{equation}
+\begin{equation}
+    \begin{gathered}
+        A_c=\begin{bmatrix}0&1\\0&-11.5277\end{bmatrix},
+        \qquad B_c=\begin{bmatrix}0\\61.2479\end{bmatrix},\\[3pt]
+        E=\begin{bmatrix}0\\1\end{bmatrix},
+        \qquad C=\begin{bmatrix}1&0\end{bmatrix},
+        \qquad D=0.
+    \end{gathered}
+\end{equation}
+Both states are assumed available for identification and control. The open-loop eigenvalues are $\{0,-11.5277\}$, and the transfer function is
+\begin{equation}
+    G(s)=\frac{\Phi(s)}{\Delta_a(s)}
+    =\frac{b_a}{s(s-a_p)}
+    =\frac{61.2479}{s(s+11.5277)}.
+\end{equation}
+The integrator permits a continually changing roll angle under constant nonzero input, despite the damped roll-rate dynamics.
+
+The sampling period and frequency are $T_s=0.02\ \mathrm{s}$ and $f_s=50\ \mathrm{Hz}$, respectively.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Simulation and operational constraints}
+    \label{tab:constraints}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Constraint & Symbol & Limit \\
+        \midrule
+        Applied aileron deflection & $\delta_a$ & $\pm20^\circ$ \\
+        Roll angle & $\phi$ & $\pm45^\circ$ \\
+        Reference roll angle & $\phi_{\mathrm{ref}}$ 
+        & $\pm30^\circ$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The actuator limit is implemented by
+\begin{equation}
+    u_{\mathrm{applied},k}
+    =\max(-\delta_{a,\max},\min(\delta_{a,\max},u_{\mathrm{command},k})).
+    \label{eq:actuator_saturation}
+\end{equation}
+The roll-angle limit is monitored, not enforced by clamping the state.
+
+\section{Numerical Implementation and Plant Verification}
+
+\subsection{Fourth-Order Runge--Kutta Integration}
+
+The function \path{src/plant/roll_dynamics.m} evaluates Equation~\eqref{eq:roll_dynamics}:
+\begin{lstlisting}
+phi_dot = p;
+p_dot   = P.ap*p + P.ba*u + d;
+dx = [phi_dot; p_dot];
+\end{lstlisting}
+
+The fourth-order Runge--Kutta (RK4) method propagates the physical dynamics $\dot x=f(x,u,d)$ between sampling instants. The input and disturbance are held constant within each step:
+\begin{align}
+    k_1 &= f(x_k,u_k,d_k),\\
+    k_2 &= f\left(x_k+\frac{T_s}{2}k_1,u_k,d_k\right),\\
+    k_3 &= f\left(x_k+\frac{T_s}{2}k_2,u_k,d_k\right),\\
+    k_4 &= f(x_k+T_sk_3,u_k,d_k).
+\end{align}
+
+The subsequent state is obtained from
+
+\begin{equation}
+    \boxed{
+    x_{k+1}
+    =
+    x_k+\frac{T_s}{6}
+    \left(k_1+2k_2+2k_3+k_4\right).
+    }
+\end{equation}
+The implementation in \path{src/plant/rk4_step.m} is shared by data generation and all physical closed-loop simulations.
+
+\subsection{Physical Model and Integration Verification}
+
+The script \path{tests/test_roll_dynamics.m} checks the zero-input equilibrium, positive aileron acceleration, roll damping, disturbance response, and consistency of the function with $A_cx+B_cu+Ed$ using a tolerance of $10^{-10}$.
+
+In \path{tests/test_rk4.m}, the numerical solution is compared with the analytical response to a constant $10^\circ$ aileron input over one second, starting at $x_0=[0\;\;0]^{\mathrm T}$. For $d=0$,
+\begin{align}
+    p_{\mathrm{ss}}&=-\frac{b_au}{a_p},\\
+    p(t)&=p_{\mathrm{ss}}+(p_0-p_{\mathrm{ss}})e^{a_pt},\\
+    \phi(t)&=\phi_0+p_{\mathrm{ss}}t+
+    \frac{p_0-p_{\mathrm{ss}}}{a_p}(e^{a_pt}-1).
+\end{align}
+The maximum absolute numerical errors are required to satisfy $e_{\phi,\max}<10^{-5}\ \mathrm{rad}$ and $e_{p,\max}<2\times10^{-5}\ \mathrm{rad/s}$.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/rk4_verification.png}
+    \caption{Comparison of analytical and RK4 under a constant aileron input}
+    \label{fig:rk4_verification}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:rk4_verification} shows that the RK4 and analytical solutions overlap visually. The roll rate approaches $53.13^\circ/\mathrm{s}$, whereas the roll angle increases and exceeds the $45^\circ$ limit near the end of the open-loop test. This illustrates the integrator and the need for feedback control.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/rk4_integration_error.png}
+    \caption{Roll angle and roll rate errors between the 
+    RK4 and analytical solutions}
+    \label{fig:rk4_integration_error}
+\end{figure}
+\FloatBarrier
+
+From Figure~\ref{fig:rk4_integration_error}, the maximum angle and rate errors are approximately $4.8\times10^{-5}\ \mathrm{deg}$ and $5.6\times10^{-4}\ \mathrm{deg/s}$, respectively. These correspond to $8.38\times10^{-7}\ \mathrm{rad}$ and $9.77\times10^{-6}\ \mathrm{rad/s}$, both below the specified tolerances.
+
+\section{Data Generation and Preparation}
+
+\subsection{Dataset Configuration}
+
+The script \path{scripts/generate_data.m} calls \path{src/identification/generate_dataset.m} to produce independent training, validation, and test trajectories. Each trajectory lasts 20 seconds and contains $N=20/T_s=1000$ state transitions. The training set estimates the model, the validation set selects the truncation rank, and the test set is reserved for final evaluation.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Configuration of the independently generated datasets}
+    \label{tab:dataset_configuration}
+    \begin{tabular}{lcccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Dataset & Trajectories & Duration & Transitions & Seed \\
+        \midrule
+        Training   & 6 & 20 s & 6000 & 42  \\
+        Validation & 2 & 20 s & 2000 & 142 \\
+        Test       & 2 & 20 s & 2000 & 242 \\
+        \midrule
+        Total      & 10 & -- & 10000 & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The initial roll angle and rate are independently sampled from uniform distributions:
+\begin{equation}
+    \phi_0\sim\mathcal U(-8^\circ,8^\circ),\quad
+    p_0\sim\mathcal U(-10^\circ/\mathrm{s},10^\circ/\mathrm{s}).
+\end{equation}
+Different random seeds ensure reproducibility and independent trajectory generation.
+
+\subsection{Training Excitation}
+
+The training trajectories use randomized balanced rectangular pulse pairs. The amplitude and duration of the pulses are varied to excite the model at different levels and time scales.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Excitation signal configurations for the training 
+    trajectories}
+    \label{tab:training_excitation}
+    \begin{tabular}{cccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Trajectory & Amplitude & Pulse Duration & Samples/Pulse \\
+        \midrule
+        1 & $\pm6^\circ$  & 0.2 s & 10 \\
+        2 & $\pm6^\circ$  & 0.4 s & 20 \\
+        3 & $\pm8^\circ$  & 0.2 s & 10 \\
+        4 & $\pm8^\circ$  & 0.4 s & 20 \\
+        5 & $\pm10^\circ$ & 0.2 s & 10 \\
+        6 & $\pm10^\circ$ & 0.4 s & 20 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+For a random sign $s_i\in\{-1,+1\}$, each pulse pair consists of levels $As_i$ and $-As_i$ with equal duration $T_b$. Thus,
+\begin{equation}
+    \int_{t_0}^{t_0+2T_b}u(t)\,dt=0.
+\end{equation}
+The balanced inputs reduce the risk of excessive roll-angle drift associated with the integrator while producing informative roll-rate responses. Random signs and repeated pulse levels are generated using \texttt{randi} and \texttt{repelem}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/train_dataset.png}
+    \caption{Representative training trajectory under randomized balanced rectangular pulses}
+    \label{fig:training_dataset}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:training_dataset} shows the first training trajectory. Discontinuous input changes produce continuous roll-rate variations, with small roll-angle oscillations within the specified limits.
+
+\subsection{Validation and Test Excitation}
+
+Validation and test trajectories use multisine excitation rather than the rectangular training pulses:
+\begin{equation}
+    u(t)=\sum_{i=1}^{3}A_i\sin(2\pi f_it+\theta_i),
+    \qquad \theta_i\sim\mathcal U(0,2\pi).
+\end{equation}
+Different amplitudes and frequencies are used for validation and testing.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Multisine excitation parameters for the validation 
+    and independent test datasets.}
+    \label{tab:multisine_configuration}
+    \begin{tabular}{ccccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        & \multicolumn{2}{c}{Validation}
+        & \multicolumn{2}{c}{Test} \\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        Component & Amplitude & Frequency
+                  & Amplitude & Frequency \\
+        \midrule
+        1 & $4^\circ$ & 0.40 Hz & $5^\circ$ & 0.55 Hz \\
+        2 & $3^\circ$ & 1.05 Hz & $3^\circ$ & 1.15 Hz \\
+        3 & $2^\circ$ & 1.80 Hz & $2^\circ$ & 2.35 Hz \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/validation_dataset.png}
+    \caption{Representative validation trajectory under 
+    multisine excitation}
+    \label{fig:validation_dataset}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{figures/test_dataset.png}
+    \caption{Representative independent test trajectory under 
+    multisine excitation}
+    \label{fig:test_dataset}
+\end{figure}
+\FloatBarrier
+
+Figures~\ref{fig:validation_dataset} and \ref{fig:test_dataset} illustrate the continuously varying inputs and resulting oscillatory states. The independent excitation configurations assess prediction beyond the training input pattern. Both representative trajectories remain inside the specified roll-angle and aileron limits.
+
+\subsection{Physical Simulation and Snapshot Matrices}
+
+The excitation signals are converted to radians and saturated using Equation~\eqref{eq:actuator_saturation}. For each trajectory, the state history is generated without disturbances or measurement noise:
+\begin{lstlisting}
+for k = 1:N
+    X_traj(:,k+1) = rk4_step( ...
+        X_traj(:,k), U_applied(k), P, 0);
+end
+\end{lstlisting}
+
+The current-state, subsequent-state, and applied-input matrices are constructed as
+\begin{align}
+    X&=[x_0\;\;x_1\;\;\cdots\;\;x_{N-1}],\\
+    X_+&=[x_1\;\;x_2\;\;\cdots\;\;x_N],\\
+    U&=[u_0\;\;u_1\;\;\cdots\;\;u_{N-1}].
+\end{align}
+The snapshot relation for the identification problem is
+\begin{equation}
+    X_+\approx\hat A X+\hat B U.
+    \label{eq:dmdc_snapshot_relation}
+\end{equation}
+Each column represents an actual state transition. Independent trajectories are concatenated without introducing artificial transitions between their endpoints.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Dimensions of the snapshot matrices}
+    \label{tab:snapshot_dimensions}
+    \begin{tabular}{lccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Matrix & Training & Validation & Test \\
+        \midrule
+        $X$   & $2\times6000$ 
+              & $2\times2000$ & $2\times2000$ \\
+
+        $X_+$ & $2\times6000$ 
+              & $2\times2000$ & $2\times2000$ \\
+
+        $U$   & $1\times6000$ 
+              & $1\times2000$ & $1\times2000$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{Data Quality Assessment}
+
+The augmented training matrix is
+\begin{equation}
+    \Omega=\begin{bmatrix}X\\U\end{bmatrix}
+    \in\mathbb R^{3\times6000}.
+\end{equation}
+Its numerical rank and condition number $\kappa(\Omega)=\sigma_{\max}/\sigma_{\min}$ are evaluated using SVD. Full row rank is required to uniquely identify both state and input matrices in this noise-free linear regression.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.68\textheight,keepaspectratio]{figures/training_svd.png}
+    \caption{Singular values of the augmented training 
+    snapshot matrix}
+    \label{fig:training_svd}
+\end{figure}
+\FloatBarrier
+
+The three nonzero singular values in Figure~\ref{fig:training_svd} establish $\operatorname{rank}(\Omega)=3$. Their distribution does not indicate severe ill-conditioning. The datasets are saved in \path{data/uav_roll_datasets.mat}.
+
+\section{Dynamic Mode Decomposition with Control}
+
+\subsection{Identification Formulation}
+
+Conventional Dynamic Mode Decomposition approximates autonomous state evolution as $x_{k+1}\approx Ax_k$. DMDc explicitly accounts for the applied control input \cite{proctor2016dmdc}:
+\begin{equation}
+    x_{k+1}\approx\hat A x_k+\hat B u_k.
+    \label{eq:dmdc_model}
+\end{equation}
+Using Equation~\eqref{eq:dmdc_snapshot_relation}, define
+\begin{equation}
+    G=[\hat A\;\;\hat B],\qquad
+    \Omega=\begin{bmatrix}X\\U\end{bmatrix}.
+\end{equation}
+The augmented regression problem becomes $X_+\approx G\Omega$. Its least-squares solution minimizes the Frobenius norm of the reconstruction error:
+\begin{equation}
+    \min_G\|X_+-G\Omega\|_F^2,\qquad G=X_+\Omega^\dagger,
+\end{equation}
+with $\Omega^\dagger$ denoting the Moore--Penrose pseudoinverse. Since $G\in\mathbb R^{2\times3}$, the six unknown elements are estimated from 6000 training transitions.
+
+\subsection{SVD and Truncation}
+
+The economy-size SVD of the augmented training matrix is
+\begin{equation}
+    \Omega=W\Sigma V^{\mathrm T},
+\end{equation}
+where $W\in\mathbb R^{3\times3}$, $\Sigma\in\mathbb R^{3\times3}$, and $V\in\mathbb R^{6000\times3}$. The ordered singular values satisfy $\sigma_1\geq\sigma_2\geq\sigma_3\geq0$.
+
+Retaining the first $r$ singular components yields
+\begin{equation}
+    \Omega\approx W_r\Sigma_rV_r^{\mathrm T},
+    \qquad \Omega_r^\dagger=V_r\Sigma_r^{-1}W_r^{\mathrm T}.
+\end{equation}
+The truncation rank $r$ refers to the augmented snapshot matrix, not the number of system states. Substituting into the least-squares formulation gives
+\begin{equation}
+    \boxed{G=X_+V_r\Sigma_r^{-1}W_r^{\mathrm T}.}
+    \label{eq:dmdc_operator}
+\end{equation}
+The first two columns of $G$ form $\hat A$ and the final column forms $\hat B$.
+
+\subsection{MATLAB Implementation}
+
+The function \path{src/identification/dmdc_iden.m} implements the calculation directly:
+\begin{lstlisting}
+Omega = [X; U];
+[W, S, V] = svd(Omega, "econ");
+Wr = W(:,1:r);
+Sr = S(1:r,1:r);
+Vr = V(:,1:r);
+Sr_inv = diag(1./diag(Sr));
+G = Xp*Vr*Sr_inv*Wr';
+Ahat = G(:,1:n);
+Bhat = G(:,n+1:n+m);
+\end{lstlisting}
+The retained singular-value energy is evaluated as
+\begin{equation}
+    \eta_r=100\frac{\sum_{i=1}^{r}\sigma_i^2}
+    {\sum_{i=1}^{3}\sigma_i^2}.
+\end{equation}
+A high retained energy does not necessarily guarantee accurate dynamic prediction. The truncation rank is therefore selected using independent validation performance.
+
+\section{Model Validation and Rank Selection}
+
+\subsection{One-Step and Free-Run Prediction}
+
+One-step prediction uses the actual current state at every time instant:
+\begin{equation}
+    \hat x_{k+1}^{\mathrm{one}}=\hat A x_k+\hat B u_k.
+\end{equation}
+Free-run prediction starts from the true initial state but recursively uses previous model predictions:
+\begin{equation}
+    \begin{aligned}
+        \hat x_0^{\mathrm{free}} &= x_0,\\
+        \hat x_{k+1}^{\mathrm{free}} &= \hat A\hat x_k^{\mathrm{free}}+\hat B u_k.
+    \end{aligned}
+\end{equation}
+Thus, free-run prediction exposes errors that accumulate over time and is a more demanding model validation criterion.
+
+The implementation in \path{src/identification/validate_model.m} evaluates both methods independently for every trajectory:
+\begin{lstlisting}
+X_one = Ahat*X_true(:,1:end-1) + Bhat*U;
+X_free(:,1) = X_true(:,1);
+for k = 1:N
+    X_free(:,k+1) = Ahat*X_free(:,k) + Bhat*U(:,k);
+end
+\end{lstlisting}
+
+\subsection{Normalized Validation Score}
+
+The prediction error for state $i$ at time $k$ is $e_{i,k}=x_{i,k}-\hat x_{i,k}$. The RMSE is calculated over the combined state transitions of each dataset:
+\begin{equation}
+    \mathrm{RMSE}_i=\sqrt{\frac1N\sum_{k=1}^N e_{i,k}^2}.
+\end{equation}
+Because roll angle and roll rate have different physical units, the free-run RMSE is normalized with a training-data RMS scale
+\begin{equation}
+    s_i=\sqrt{\frac{1}{N_{\mathrm{train}}}
+    \sum_{k=1}^{N_{\mathrm{train}}}X_{i,k}^2}.
+\end{equation}
+The combined validation score is
+\begin{equation}
+    J_{\mathrm{val}}=\sqrt{\frac12
+    \left[\left(\frac{\mathrm{RMSE}^{\mathrm{free}}_\phi}{s_\phi}\right)^2+
+    \left(\frac{\mathrm{RMSE}^{\mathrm{free}}_p}{s_p}\right)^2\right]}.
+\end{equation}
+
+\subsection{Comparison of SVD Truncation Ranks}
+
+The script \path{scripts/run_model_validation.m} compares candidate ranks $r=1,2,3$ using identical training and validation sets.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Validation-based comparison of DMDc models 
+    with different SVD truncation ranks}
+    \label{tab:dmdc_rank_comparison}
+    \begin{tabular}{ccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Rank & Retained Energy (\%) & Validation Score \\
+        \midrule
+        1 & 90.5714 & $1.025887$ \\
+        2 & 97.6318 & $0.9669049$ \\
+        \textbf{3} & \textbf{100.0000}
+        & $\mathbf{1.859958\times10^{-12}}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Validation prediction errors for candidate 
+    DMDc truncation ranks}
+    \label{tab:rank_prediction_errors}
+    \small
+    \begin{tabular}{ccccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        & \multicolumn{2}{c}{One-Step RMSE}
+        & \multicolumn{2}{c}{Free-Run RMSE}\\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        Rank
+        & $\phi$ (deg)
+        & $p$ (deg/s)
+        & $\phi$ (deg)
+        & $p$ (deg/s)\\
+        \midrule
+        1
+        & 12.2266 & 1.6215
+        & 12.1909 & 13.4123\\
+        
+        2
+        & 1.5535 & 3.7092
+        & 11.9040 & 5.2701\\
+
+        3
+        & $4.65\times10^{-14}$
+        & $2.75\times10^{-14}$
+        & $2.31\times10^{-11}$
+        & $1.23\times10^{-13}$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/dmdc_rank_comparison.png}
+    \caption{Normalized free-run validation error respect to the SVD truncation rank}
+    \label{fig:dmdc_rank_comparison}
+\end{figure}
+\FloatBarrier
+
+The rank-2 model retains $97.63\%$ of the singular-value energy but has a roll-angle free-run error of $11.90^\circ$ despite a one-step error of $1.55^\circ$. Figure~\ref{fig:dmdc_rank_comparison} shows that retaining the third component decreases the validation score by approximately twelve orders of magnitude. Accordingly, $r=3$ is selected.
+
+\subsection{Identified Discrete-Time Model}
+
+The selected model is
+\begin{equation}
+    \boxed{
+    \hat A=\begin{bmatrix}1&0.01786143\\0&0.79409866\end{bmatrix},
+    \qquad
+    \hat B=\begin{bmatrix}0.01136244\\1.09397464\end{bmatrix}.}
+\end{equation}
+The eigenvalues are approximately $1$ and $0.79409866$, reflecting the integrator and damped roll-rate mode. The validated model is stored in \path{results/dmdc_validated_model.mat}.
+
+\subsection{Independent Test Results}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Prediction accuracy of the selected DMDc 
+    model on the independent test dataset}
+    \label{tab:independent_test_results}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Metric & Roll Angle (deg) & Roll Rate (deg/s)\\
+        \midrule
+        One-step RMSE
+        & $2.468183\times10^{-14}$
+        & $3.118410\times10^{-14}$\\
+
+        Free-run RMSE
+        & $7.820383\times10^{-12}$
+        & $1.391787\times10^{-13}$\\
+
+        Maximum free-run error
+        & $1.888623\times10^{-11}$
+        & $2.926110\times10^{-13}$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/test_trajectory_1.png}
+    \caption{One-step and free-run prediction results 
+    for the first independent test trajectory}
+    \label{fig:test_trajectory_1}
+\end{figure}
+
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/test_trajectory_2.png}
+    \caption{One-step and free-run prediction results 
+    for the second independent test trajectory}
+    \label{fig:test_trajectory_2}
+\end{figure}
+\FloatBarrier
+
+Figures~\ref{fig:test_trajectory_1} and \ref{fig:test_trajectory_2} show almost indistinguishable true, one-step, and free-run responses. Small accumulated roll-angle error in the first trajectory is consistent with numerical error propagation in the integrator. The test free-run roll-angle RMSE is $7.82\times10^{-12}$ degrees.
+
+Such accuracy is expected in this noise-free linear simulation: fixed-step RK4 integration with held inputs also produces a linear discrete-time transition, so full-row-rank DMDc can recover the simulated mapping to near floating-point precision. These errors do not establish the accuracy achievable with real flight data.
+
+
+\section{Data-Driven LQR Controller Design}
+
+\subsection{Identified Design Model and Controllability}
+
+The validated DMDc model (Equation~\eqref{eq:dmdc_model}) is loaded from \path{results/dmdc_validated_model.mat} by \path{scripts/run_lqr_design.m}. Only the identified matrices $\hat A$ and $\hat B$ are used for controller synthesis. The controllability matrix is
+\begin{equation}
+    \mathcal C=[\hat B\;\;\hat A\hat B],\qquad
+    \operatorname{rank}(\mathcal C)=2.
+\end{equation}
+The full rank confirms controllability of the identified two-state system.
+
+\subsection{LQR Formulation and Weighting Matrices}
+
+For a constant roll-angle reference, $x_{\mathrm{ref}}=[\phi_{\mathrm{ref}}\;\;0]^{\mathrm T}$ is an equilibrium of the nominal model with zero input. The tracking error is defined as $e_k=x_k-x_{\mathrm{ref}}$. The unconstrained infinite-horizon quadratic cost is
+\begin{equation}
+    J=\sum_{k=0}^{\infty}(e_k^{\mathrm T}Qe_k+u_k^{\mathrm T}Ru_k).
+\end{equation}
+The diagonal positive-definite weighting matrix $Q$ penalizes roll-angle error and roll rate, while the positive scalar $R$ penalizes control input magnitude. Inverse-square characteristic scales are used to initialize the weights:
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Characteristic scales used in the initial 
+    LQR weighting matrices}
+    \label{tab:lqr_characteristic_scales}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Variable & Characteristic Scale\\
+        \midrule
+        Roll-angle error & $10^\circ$\\
+        Roll rate & $60^\circ/\mathrm{s}$\\
+        Aileron deflection & $20^\circ$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+After conversion to radians, the baseline matrices are
+\begin{equation}
+    Q_0=\operatorname{diag}(1/\bar e_\phi^2,1/\bar p^2),
+    \qquad R_0=1/\bar u^2.
+\end{equation}
+The grid search described in the controller tuning section selects multipliers $(\alpha_\phi,\alpha_p,\alpha_u)=(2,0.5,2)$, yielding
+\begin{equation}
+    \boxed{Q=\begin{bmatrix}65.656127&0\\0&0.455945\end{bmatrix},
+    \qquad R=16.414032.}
+\end{equation}
+
+\subsection{Discrete Algebraic Riccati Equation}
+
+The optimal state-feedback control law for the 
+unconstrained discrete-time LQR problem is expressed as
+
+\begin{equation}
+    u_k=-Ke_k,
+\end{equation}
+
+where $K$ denotes the optimal state-feedback gain.
+
+The optimal feedback gain is obtained from the 
+Discrete Algebraic Riccati Equation (DARE):
+
+\begin{equation}
+    \boxed{
+    S=
+    Q+\hat{A}^{\mathrm{T}}S\hat{A}
+    -
+    \hat{A}^{\mathrm{T}}S\hat{B}
+    \left(
+        R+\hat{B}^{\mathrm{T}}S\hat{B}
+    \right)^{-1}
+    \hat{B}^{\mathrm{T}}S\hat{A}.
+    }
+    \label{eq:dare}
+\end{equation}
+
+After determining the Riccati solution $S$, the 
+optimal feedback gain is calculated as
+
+\begin{equation}
+    \boxed{
+    K=
+    \left(
+        R+\hat{B}^{\mathrm{T}}S\hat{B}
+    \right)^{-1}
+    \hat{B}^{\mathrm{T}}S\hat{A}.
+    }
+    \label{eq:lqr_gain}
+\end{equation}
+
+Rather than using the built-in MATLAB \texttt{dlqr} 
+function, the Riccati equation is solved explicitly 
+through an iterative numerical procedure.
+
+
+\subsection{Iterative Riccati Solution}
+
+The Riccati iteration is initialized using
+
+\begin{equation}
+    S_0=Q.
+\end{equation}
+
+At each iteration, an intermediate feedback gain 
+is calculated as
+
+\begin{equation}
+    K_j=
+    \left(
+        R+\hat{B}^{\mathrm{T}}S_j\hat{B}
+    \right)^{-1}
+    \hat{B}^{\mathrm{T}}S_j\hat{A}.
+\end{equation}
+
+The subsequent Riccati matrix is updated according to
+
+\begin{equation}
+    S_{j+1}
+    =
+    Q+\hat{A}^{\mathrm{T}}S_j\hat{A}
+    -
+    \hat{A}^{\mathrm{T}}S_j\hat{B}K_j.
+\end{equation}
+
+To suppress numerical asymmetry, the updated matrix 
+is symmetrized at each iteration:
+
+\begin{equation}
+    S_{j+1}
+    \leftarrow
+    \frac{S_{j+1}+S_{j+1}^{\mathrm{T}}}{2}.
+\end{equation}
+
+The relative convergence error is calculated as
+
+\begin{equation}
+    \varepsilon_j=
+    \frac{
+        \|S_{j+1}-S_j\|_F
+    }{
+        \max(1,\|S_{j+1}\|_F)
+    }.
+\end{equation}
+
+The iterative solution is terminated when
+
+\begin{equation}
+    \varepsilon_j\leq10^{-12}.
+\end{equation}
+
+The main Riccati iteration is implemented in 
+\path{src/controller/lqr_design.m} using
+
+\begin{lstlisting}
+S = Q;
+
+H = R + B'*S*B;
+
+K_iter = H \ (B'*S*A);
+
+S_new = Q + A'*S*A - A'*S*B*K_iter;
+
+S_new = (S_new + S_new')/2;
+\end{lstlisting}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/riccati_convergence.png}
+    \caption{Convergence of the iterative discrete 
+    Riccati equation solution}
+    \label{fig:riccati_convergence}
+\end{figure}
+\FloatBarrier
+
+As illustrated in Figure~\ref{fig:riccati_convergence}, 
+the relative change between successive Riccati matrices 
+decreases consistently throughout the iterative procedure.
+
+The prescribed convergence tolerance is satisfied 
+after 69 iterations.
+
+The resulting Riccati solution is
+
+\begin{equation}
+    \boxed{
+    S=
+    \begin{bmatrix}
+        622.328117 & 26.829598\\
+        26.829598 & 2.542986
+    \end{bmatrix}.
+    }
+\end{equation}
+
+The accuracy of the solution is additionally verified 
+using the relative Riccati residual
+
+\begin{equation}
+    \varepsilon_{\mathrm{DARE}}
+    =
+    \frac{
+    \left\|
+        S-
+        \left(
+        Q+\hat{A}^{\mathrm{T}}S\hat{A}
+        -\hat{A}^{\mathrm{T}}S\hat{B}K
+        \right)
+    \right\|_F
+    }{
+        \max(1,\|S\|_F)
+    }.
+\end{equation}
+
+The calculated residual is
+
+\begin{equation}
+    \varepsilon_{\mathrm{DARE}}
+    =
+    5.593276\times10^{-13},
+\end{equation}
+
+confirming the numerical accuracy of the obtained 
+Riccati solution.
+
+
+\subsection{Optimal State-Feedback Gain}
+
+Using the converged Riccati matrix in 
+Equation~\eqref{eq:lqr_gain}, the optimal state-feedback 
+gain is obtained as
+
+\begin{equation}
+    \boxed{
+    K=
+    \begin{bmatrix}
+        1.802647 & 0.153517
+    \end{bmatrix}.
+    }
+\end{equation}
+
+The resulting reference tracking control law is
+
+\begin{equation}
+    u_k=-K(x_k-x_{\mathrm{ref}}).
+\end{equation}
+
+Substituting the identified feedback gain yields
+
+\begin{equation}
+    \boxed{
+    u_k=
+    1.802647(\phi_{\mathrm{ref}}-\phi_k)
+    -
+    0.153517p_k.
+    }
+\end{equation}
+
+The first feedback component reduces the roll-angle 
+tracking error, while the second component provides 
+roll-rate feedback to regulate the rotational motion.
+
+
+\subsection{Closed-Loop Stability Analysis}
+
+In the absence of actuator saturation, the nominal 
+closed-loop error dynamics are represented as
+
+\begin{equation}
+    e_{k+1}
+    =
+    \left(
+        \hat{A}-\hat{B}K
+    \right)e_k.
+\end{equation}
+
+The corresponding closed-loop state transition 
+matrix is
+
+\begin{equation}
+    A_{\mathrm{cl}}=\hat{A}-\hat{B}K.
+\end{equation}
+
+The open-loop and closed-loop poles are presented 
+in Table~\ref{tab:lqr_poles}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Open-loop and LQR closed-loop poles of 
+    the identified system.}
+    \label{tab:lqr_poles}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        System & Pole 1 & Pole 2\\
+        \midrule
+        Open-loop
+        & $1$
+        & $0.794099$\\
+
+        Closed-loop
+        & $0.802836+j0.023820$
+        & $0.802836-j0.023820$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+For a discrete-time linear system, asymptotic stability 
+requires all closed-loop poles to lie inside the unit 
+circle.
+
+The closed-loop spectral radius is calculated as
+
+\begin{equation}
+    \rho(A_{\mathrm{cl}})
+    =
+    \max_i
+    \left|
+        \lambda_i(A_{\mathrm{cl}})
+    \right|.
+\end{equation}
+
+The resulting spectral radius is
+
+\begin{equation}
+    \boxed{
+        \rho(A_{\mathrm{cl}})=0.803189<1.
+    }
+\end{equation}
+
+Therefore, the nominal unsaturated closed-loop 
+system is asymptotically stable.
+
+The effects of actuator saturation are evaluated 
+separately through physical plant simulations.
+
+
+\subsection{Nominal Physical Plant Simulation}
+
+The controller is evaluated on the original continuous-time physical roll dynamics using RK4 rather than the identified model. The nominal scenario lasts 5 s and starts from zero roll angle and rate, with a constant $30^\circ$ reference and zero disturbance. At each sample, the command $u_{\mathrm{command},k}=-K(x_k-x_{\mathrm{ref}})$ is saturated according to Equation~\eqref{eq:actuator_saturation}, and the physical state is propagated.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/nominal_lqr_tracking.png}
+    \caption{Nominal tracking response of the 
+    DMDc-based LQR controller for a $30^\circ$ command}
+    \label{fig:nominal_lqr_tracking}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:nominal_lqr_tracking} shows the angle converging to $30^\circ$ without observable overshoot while the roll rate returns to zero. The initial commanded input is approximately $54.08^\circ$, so the applied aileron deflection is limited to $20^\circ$. Nine saturated samples correspond to $0.18$ s.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Nominal tracking performance of the 
+    DMDc-based LQR controller}
+    \label{tab:nominal_lqr_results}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Performance Metric & Result\\
+        \midrule
+        Reference roll angle
+        & $30^\circ$\\
+
+        Final roll angle
+        & $30.000000^\circ$\\
+
+        Final roll rate
+        & $-6.7110\times10^{-14}\ \mathrm{deg/s}$\\
+
+        Final tracking error
+        & $1.4211\times10^{-14}\ \mathrm{deg}$\\
+
+        Tracking RMSE
+        & $5.613576\ \mathrm{deg}$\\
+
+        Overshoot
+        & $0.0000\%$\\
+
+        Settling time (2\%)
+        & $0.62\ \mathrm{s}$\\
+
+        Maximum applied input
+        & $20^\circ$\\
+
+        Saturated control samples
+        & 9\\
+
+        Saturation duration
+        & $0.18\ \mathrm{s}$\\
+
+        Roll-angle violations
+        & 0\\
+
+        Applied input violations
+        & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The settling time is $0.62$ s and the final error is negligible. The tracking RMSE includes the initial transient and does not represent the steady-state error.
+
+\section{Conventional PID Controller Design}
+
+\subsection{PID Structure and Pole Placement}
+
+The conventional baseline uses the nominal physical model. Define the scalar tracking error $e(t)=\phi_{\mathrm{ref}}-\phi(t)$ and integral state $z(t)=\int_0^t e(\tau)\,d\tau$. The control law is
+\begin{equation}
+    \boxed{u=K_pe+K_iz-K_dp.}
+    \label{eq:pid_control_law}
+\end{equation}
+Derivative action on the measured roll rate avoids derivative kick when the reference changes.
+
+For a constant reference, substituting the control law into the physical dynamics yields the augmented deviation system
+\begin{equation}
+    \dot x_{\mathrm{aug}}=
+    \begin{bmatrix}
+        0&1&0\\
+        -b_aK_p&a_p-b_aK_d&b_aK_i\\
+        -1&0&0
+    \end{bmatrix}x_{\mathrm{aug}},\qquad
+    x_{\mathrm{aug}}=\begin{bmatrix}\phi-\phi_{\mathrm{ref}}\\p\\z\end{bmatrix}.
+\end{equation}
+Its characteristic polynomial is
+\begin{equation}
+    P_{\mathrm{cl}}(s)=s^3+(b_aK_d-a_p)s^2+b_aK_ps+b_aK_i.
+    \label{eq:pid_characteristic_polynomial}
+\end{equation}
+The desired poles are $-\alpha,-\beta,-\gamma$, so
+\begin{align}
+    P_{\mathrm{des}}(s)&=(s+\alpha)(s+\beta)(s+\gamma)\\
+    &=s^3+c_2s^2+c_1s+c_0,
+\end{align}
+where $c_2=\alpha+\beta+\gamma$, $c_1=\alpha\beta+\alpha\gamma+\beta\gamma$, and $c_0=\alpha\beta\gamma$.
+
+Matching coefficients gives
+\begin{equation}
+    \boxed{
+    \begin{aligned}
+        K_p &= \frac{c_1}{b_a},\\[3pt]
+        K_i &= \frac{c_0}{b_a},\\[3pt]
+        K_d &= \frac{c_2+a_p}{b_a}.
+    \end{aligned}
+    }
+\end{equation}
+The selected poles, obtained through the grid search, are $-6.5,-22,-0.1$, corresponding to
+\begin{equation}
+    P_{\mathrm{des}}(s)=s^3+28.6s^2+145.85s+14.3.
+\end{equation}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Selected PID controller gains}
+    \label{tab:pid_selected_gains}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Controller Parameter & Value\\
+        \midrule
+        $K_p$ & 2.381307\\
+        $K_i$ & 0.233477\\
+        $K_d$ & 0.278741\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The gains are implemented in \path{scripts/run_pid_comparison.m}:
+\begin{lstlisting}
+desired_poles = [-6.5, -22, -0.1];
+coeff = poly(desired_poles);
+Gains.Kp = coeff(3)/P.ba;
+Gains.Ki = coeff(4)/P.ba;
+Gains.Kd = (coeff(2)+P.ap)/P.ba;
+\end{lstlisting}
+
+\subsection{Discrete Implementation and Conditional Anti-Windup}
+
+At each sampling instant, the digital PID calculates
+\begin{equation}
+    u_{\mathrm{command},k}=K_pe_k+K_iz_k-K_dp_k.
+\end{equation}
+The input is limited by Equation~\eqref{eq:actuator_saturation}. The integral state is updated using forward Euler integration unless the error would drive the actuator further into saturation:
+\begin{equation}
+    z_{k+1}=
+    \begin{cases}
+      z_k, & u_{\mathrm{command},k}\geq\delta_{a,\max},\ e_k>0,\\
+      z_k, & u_{\mathrm{command},k}\leq-\delta_{a,\max},\ e_k<0,\\
+      z_k+T_se_k, & \text{otherwise}.
+    \end{cases}
+\end{equation}
+
+The function \path{src/controller/pid_controller.m} implements the conditional integration rule:
+\begin{lstlisting}
+positive_windup = (u_command >= P.delta_a_max) && (e > 0);
+negative_windup = (u_command <= -P.delta_a_max) && (e < 0);
+
+if positive_windup || negative_windup
+    z_next = z;
+else
+    z_next = z + P.Ts*e;
+end
+\end{lstlisting}
+The mechanism limits integral windup while allowing integration when the error tends to reduce saturation. Integral action enables the controller to counter persistent disturbances without requiring a persistent tracking error.
+
+\section{Systematic Controller Parameter Tuning}
+
+\subsection{Common Tuning Scenarios and Objective}
+
+The LQR weighting multipliers and PID pole locations are tuned through finite grid searches using \path{scripts/run_controller_tuning.m} and \path{src/controller/evaluate_controller.m}. Each candidate is simulated on the same physical plant with the same constraints over three eight-second scenarios.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Common operating scenarios used for 
+    controller parameter tuning}
+    \label{tab:tuning_scenarios}
+    \begin{tabular}{cccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Scenario & $\phi_0$ & $\phi_{\mathrm{ref}}$
+        & Disturbance ($\mathrm{rad/s^2}$)\\
+        \midrule
+        1 & $0^\circ$ & $30^\circ$ & 0\\
+        2 & $5^\circ$ & $-20^\circ$ & 0\\
+        3 & $0^\circ$ & $20^\circ$ & 0.5\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+In the third scenario, the disturbance is introduced at $t=2$ s. Tracking and control input are normalized by the reference step amplitude and aileron limit:
+\begin{equation}
+    \begin{aligned}
+        J_e &= \frac{\mathrm{RMSE}_\phi}{|\phi_{\mathrm{ref}}-\phi_0|},\\[3pt]
+        J_u &= \frac{u_{\mathrm{RMS}}}{\delta_{a,\max}},\\[3pt]
+        u_{\mathrm{RMS}} &= \sqrt{\frac1N\sum_{k=0}^{N-1}u_k^2}.
+    \end{aligned}
+\end{equation}
+The common objective is
+\begin{equation}
+    J_j=0.8J_{e,j}+0.2J_{u,j},\qquad
+    J_{\mathrm{tuning}}=\frac13\sum_{j=1}^3J_j.
+\end{equation}
+Candidates are considered feasible only when every applicable requirement is satisfied in all scenarios.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Controller feasibility requirements 
+    employed during parameter tuning.}
+    \label{tab:tuning_requirements}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Requirement & Criterion\\
+        \midrule
+        Overshoot & $<5\%$\\
+        Final absolute tracking error & $<0.5^\circ$\\
+        Nominal settling time & $<2\ \mathrm{s}$\\
+        Roll-angle violations & 0\\
+        Applied input violations & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The settling-time requirement applies only to disturbance-free scenarios.
+
+\subsection{LQR Weighting Grid Search}
+
+The weight multipliers satisfy
+\begin{equation}
+    \alpha_\phi,\alpha_p,\alpha_u\in\{0.5,1,2\}.
+\end{equation}
+For each of the 27 combinations, the Riccati equation is solved using the validated DMDc model and the resulting controller is assessed on the physical plant. The final results contain 24 feasible and 3 infeasible LQR candidates.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Selected LQR weighting parameters 
+    from the grid search}
+    \label{tab:lqr_tuning_selection}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Parameter & Selected Value\\
+        \midrule
+        $\alpha_{\phi}$ & 2\\
+        $\alpha_p$ & 0.5\\
+        $\alpha_u$ & 2\\
+        Tuning objective & 0.14360751\\
+        Closed-loop spectral radius & 0.803189\\
+        Feasibility & Satisfied\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{PID Pole Grid Search and Digital Stability}
+
+The PID search evaluates 27 combinations of desired continuous-time pole magnitudes:
+\begin{equation}
+    \alpha\in\{3.5,5,6.5\},\quad
+    \beta\in\{10,15,22\},\quad
+    \gamma\in\{0.1,0.5,0.9\}.
+\end{equation}
+The unsaturated digital augmented closed-loop matrix for
+$\xi_k=[\phi_k-\phi_{\mathrm{ref}}\;\;p_k\;\;z_k]^{\mathrm T}$ is
+\begin{equation}
+    A_{\mathrm{cl,PID}}=
+    \begin{bmatrix}
+        \hat A-\hat B K_{\mathrm{PD}}&\hat B K_i\\
+        -T_s&0&1
+    \end{bmatrix},\qquad K_{\mathrm{PD}}=[K_p\;\;K_d].
+\end{equation}
+Candidates with $\rho(A_{\mathrm{cl,PID}})\geq1$ or $K_d<0$ are rejected. Of the 27 candidates, five satisfy all feasibility requirements.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Selected PID pole placement parameters 
+    from the grid search}
+    \label{tab:pid_tuning_selection}
+    \begin{tabular}{lc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Parameter & Selected Value\\
+        \midrule
+        $\alpha$ & 6.5\\
+        $\beta$ & 22\\
+        $\gamma$ & 0.1\\
+        Tuning objective & 0.14403525\\
+        Closed-loop spectral radius & 0.998000\\
+        Feasibility & Satisfied\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The selected PID controller has the following actual discrete-time poles:
+\begin{equation}
+    \boxed{\lambda(A_{\mathrm{cl,PID}})
+    =\{0.588134,\;0.875972,\;0.998000\}.}
+\end{equation}
+The pole near unity corresponds to relatively slow integral dynamics.
+
+\subsection{Comparison of Grid Search Results}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/controller_parameter_tuning.png}
+    \caption{Grid search results for LQR and PID controller candidates}
+    \label{fig:controller_parameter_tuning}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:controller_parameter_tuning} shows the candidate objective values. The LQR grid has substantially more feasible configurations in the specified search space, and the selected LQR score is approximately $0.30\%$ lower than the selected PID score. The small difference indicates comparable performance under the adopted tuning objective. The result establishes the best candidate within the finite grids, not global optimality.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/selected_controller_responses.png}
+    \caption{Tracking responses and applied control 
+    inputs of the selected LQR and PID controllers}
+    \label{fig:selected_controller_responses}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:selected_controller_responses} compares the selected controllers in the three tuning scenarios. The final gains are held fixed during the subsequent nominal and robustness analyses. Candidate results are saved in \path{results/lqr_tuning_results.csv}, \path{results/pid_tuning_results.csv}, and \path{results/controller_tuning.mat}.
+
+\section{Nominal Controller Performance Comparison}
+
+\subsection{Performance Metrics}
+
+The common function \path{src/simulation/tracking_metrics.m} calculates the tracking error $e_k=\phi_{\mathrm{ref},k}-\phi_k$. Over $N+1$ state samples,
+\begin{equation}
+    \mathrm{RMSE}=\sqrt{\frac{1}{N+1}\sum_{k=0}^{N}e_k^2},
+    \qquad e_{\mathrm{final}}=|e_N|.
+\end{equation}
+The settling time is the first recorded instant after which the error remains within $0.02|\phi_{\mathrm{ref}}-\phi_0|$ for the remainder of the simulation. Percentage overshoot for either step direction is
+\begin{equation}
+    \begin{aligned}
+        M_p &= 100\frac{\max(0,\max_k[s(\phi_k-\phi_{\mathrm{ref}})])}
+        {|\phi_{\mathrm{ref}}-\phi_0|},\\[3pt]
+        s &= \operatorname{sign}(\phi_{\mathrm{ref}}-\phi_0).
+    \end{aligned}
+\end{equation}
+The applied input quadratic effort and RMS magnitude are
+\begin{equation}
+    J_{\mathrm{effort}}=T_s\sum_{k=0}^{N-1}u_k^2,\qquad
+    u_{\mathrm{RMS}}=\sqrt{\frac1N\sum_{k=0}^{N-1}u_k^2}.
+\end{equation}
+The effort metric has units of $\mathrm{rad^2\,s}$ and is not a direct measure of actuator energy consumption. Saturation duration is $n_{\mathrm{sat}}T_s$, where $n_{\mathrm{sat}}$ counts command samples exceeding the physical actuator limit.
+
+\subsection{Nominal Tracking Results}
+
+The two controllers are evaluated on the same physical plant from zero initial roll angle and rate, tracking a $30^\circ$ reference for 5 s. The comparison uses identical actuator saturation, sample time, and integration method.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/lqr_pid_comparison.png}
+    \caption{Nominal comparison 
+    between the DMDc-based LQR and conventional PID 
+    controllers}
+    \label{fig:nominal_lqr_pid_comparison}
+\end{figure}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Nominal comparison for a $30^\circ$ roll-angle step}
+    \label{tab:nominal_controller_comparison}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Performance Metric & DMDc-LQR & PID\\
+        \midrule
+        Tracking RMSE (deg) & \textbf{5.613576} & 5.648294\\
+        Settling time (s) & \textbf{0.62} & 0.66\\
+        Overshoot (\%) & $\approx0$ & 0.954981\\
+        Final absolute error (deg) & $\approx0$ & 0.204091\\
+        Control effort ($\mathrm{rad^2\,s}$) & 0.028841 & \textbf{0.027787}\\
+        RMS input (deg) & 4.351550 & \textbf{4.271305}\\
+        Maximum applied input (deg) & 20 & 20\\
+        Saturation duration (s) & 0.18 & 0.18\\
+        Roll-angle violations & 0 & 0\\
+        Applied input violations & 0 & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+Figure~\ref{fig:nominal_lqr_pid_comparison} and Table~\ref{tab:nominal_controller_comparison} demonstrate that both controllers satisfy the sampled constraints. The LQR settles 0.04 s faster with negligible overshoot; the PID uses slightly less quadratic effort and RMS input. Both reach the $20^\circ$ actuator amplitude limit for 0.18 s. The small remaining PID tracking error at 5 s is a finite-horizon result related to its slow integral dynamics and does not establish a nonzero asymptotic error.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/pid_integral_state.png}
+    \caption{PID integral state response with 
+    conditional integration anti-windup}
+    \label{fig:pid_integral_antiwindup}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:pid_integral_antiwindup} shows the PID integral state. Conditional integration holds the integral state when the tracking error would worsen saturation, then permits integration outside that condition. The complete nominal comparison is saved in \path{results/controller_comparison.mat}.
+
+
+\section{Robustness Analysis}
+
+\subsection{Robustness Evaluation Methodology}
+
+The selected controller gains are held fixed throughout robustness testing. The common simulator \path{src/simulation/simulate_closed_loop.m} evaluates both controllers using identical plant dynamics. Scenarios and metrics are configured in \path{scripts/run_robustness_analysis.m} and \path{src/simulation/robustness_metrics.m}.
+
+\subsection{Definition of Robustness Scenarios}
+
+The complete set of robustness scenarios is 
+presented in Table~\ref{tab:robustness_scenarios_all}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Robustness evaluation scenarios}
+    \label{tab:robustness_scenarios_all}
+    \begin{tabular}{clc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        ID & Description & Cases\\
+        \midrule
+        S0 & Nominal tracking & 1\\
+        S1 & Roll damping uncertainty & 2\\
+        S2 & Control effectiveness uncertainty & 2\\
+        S3 & Combined parameter uncertainty & 4\\
+        S4 & Constant external disturbance & 1\\
+        S5 & Temporary external disturbance & 1\\
+        S6 & Measurement noise Monte Carlo analysis & 20\\
+        S7 & Multiple-step reference tracking & 1\\
+        \midrule
+        & Total & 32\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+A total of 32 scenarios are evaluated for 
+each controller, resulting in
+
+\begin{equation}
+    N_{\mathrm{simulations}}
+    =
+    2\times32=64
+\end{equation}
+
+closed-loop simulations.
+
+
+\subsection{Nominal Robustness Baseline}
+
+The nominal robustness baseline, denoted by S0, 
+uses an initial roll angle of $-5^\circ$ and 
+a reference roll angle of $25^\circ$.
+
+The simulation duration is selected as 12 seconds.
+
+This scenario is distinct from the earlier 
+five-second nominal controller comparison, 
+although the reference change has the same 
+magnitude of $30^\circ$.
+
+The S0 configuration serves as the baseline 
+for the parameter uncertainty and measurement 
+noise simulations.
+
+
+\subsection{Parameter Uncertainty}
+
+The physical roll model depends on two 
+principal dynamic coefficients:
+
+\begin{itemize}
+    \item Roll damping coefficient, $a_p$.
+    \item Aileron control effectiveness coefficient, $b_a$.
+\end{itemize}
+
+To investigate controller sensitivity to model 
+uncertainty, the actual physical plant 
+coefficients are modified according to
+
+\begin{equation}
+    a_p^{\mathrm{actual}}
+    =
+    \mu_a a_p^{\mathrm{nominal}},
+\end{equation}
+
+and
+
+\begin{equation}
+    b_a^{\mathrm{actual}}
+    =
+    \mu_b b_a^{\mathrm{nominal}}.
+\end{equation}
+
+The uncertainty multipliers are selected as
+
+\begin{equation}
+    \mu_a,\mu_b\in\{0.8,1.2\},
+\end{equation}
+
+representing $\pm20\%$ variations in the 
+nominal physical coefficients.
+
+Individual coefficient variations are evaluated 
+in scenarios S1 and S2, while simultaneous 
+coefficient variations are investigated in S3.
+
+The considered parameter configurations are 
+presented in Table~\ref{tab:parameter_uncertainty_cases}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Physical parameter uncertainty configurations}
+    \label{tab:parameter_uncertainty_cases}
+    \begin{tabular}{ccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Case & $\mu_a$ & $\mu_b$\\
+        \midrule
+        S0   & 1.0 & 1.0\\
+        S1.1 & 0.8 & 1.0\\
+        S1.2 & 1.2 & 1.0\\
+        S2.1 & 1.0 & 0.8\\
+        S2.2 & 1.0 & 1.2\\
+        S3.1 & 0.8 & 0.8\\
+        S3.2 & 0.8 & 1.2\\
+        S3.3 & 1.2 & 0.8\\
+        S3.4 & 1.2 & 1.2\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+Only the physical plant parameters are modified 
+during these simulations. The nominal LQR and PID controller gains 
+remain unchanged.
+
+
+\subsubsection{Parameter Uncertainty Results}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/parameter_uncertainty.png}
+    \caption{Responses of the LQR and PID under nominal and parameter uncertainty configurations}
+    \label{fig:parameter_uncertainty_results}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:parameter_uncertainty_results} 
+illustrates the tracking responses under 
+individual and combined variations of the 
+physical roll dynamics coefficients. Table~\ref{tab:parameter_uncertainty_performance} 
+summarizes the corresponding tracking RMSE 
+and settling time values.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Tracking performance under physical 
+    parameter uncertainty}
+    \label{tab:parameter_uncertainty_performance}
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        & \multicolumn{2}{c}{RMSE (deg)}
+        & \multicolumn{2}{c}{Settling Time (s)}\\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        Case & LQR & PID & LQR & PID\\
+        \midrule
+        S0   & 3.6278 & 3.6520 & 0.62 & 0.66\\
+        S1.1 & 3.5068 & 3.5383 & 0.50 & 0.58\\
+        S1.2 & 3.7556 & 3.7713 & 0.72 & 0.74\\
+        S2.1 & 3.8931 & 3.9066 & 0.72 & 0.74\\
+        S2.2 & 3.4352 & 3.4687 & 0.54 & 0.62\\
+        S3.1 & 3.7454 & 3.7662 & 0.56 & 0.64\\
+        S3.2 & 3.3321 & 3.3735 & 0.44 & 0.56\\
+        S3.3 & 4.0490 & 4.0543 & 0.86 & 0.84\\
+        S3.4 & 3.5435 & 3.5687 & 0.64 & 0.68\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The LQR controller achieves a lower tracking 
+RMSE in all nine considered parameter 
+configurations. It also achieves a shorter settling time in eight of the nine configurations.
+
+Case S3.3, corresponding to increased roll 
+damping and reduced control effectiveness, 
+produces the largest tracking RMSE for both 
+controllers.
+
+The PID controller provides slightly faster 
+settling in this particular scenario. The quadratic control effort results are 
+presented in Table~\ref{tab:parameter_control_effort}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Quadratic control effort under 
+    physical parameter uncertainty}
+    \label{tab:parameter_control_effort}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Case & LQR ($\mathrm{rad^2\,s}$)
+             & PID ($\mathrm{rad^2\,s}$)\\
+        \midrule
+        S0   & 0.028841 & 0.027787\\
+        S1.1 & 0.025169 & 0.023664\\
+        S1.2 & 0.033221 & 0.032588\\
+        S2.1 & 0.035813 & 0.035158\\
+        S2.2 & 0.024111 & 0.022853\\
+        S3.1 & 0.030768 & 0.029577\\
+        S3.2 & 0.021319 & 0.019683\\
+        S3.3 & 0.041626 & 0.041555\\
+        S3.4 & 0.027575 & 0.026646\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+Although the LQR controller consistently 
+achieves a lower tracking RMSE, the PID 
+controller requires slightly less quadratic 
+control effort in all nine configurations. Both controllers satisfy the sampled roll-angle 
+and applied aileron constraints throughout 
+the considered parameter uncertainty simulations.
+
+These results demonstrate that the nominally 
+designed controllers remain effective under 
+the investigated parameter variations without 
+requiring gain adaptation or controller retuning. Across the nine parameter configurations, LQR overshoot does not exceed $0.2782\%$, while PID overshoot ranges from $0.8825\%$ to $0.9550\%$. PID tail-error estimates range from $0.1014^\circ$ to $0.1121^\circ$ over the 12 s simulations; these are finite-time estimates rather than asymptotic errors.
+
+\subsection{External Disturbance Rejection}
+
+External disturbances are introduced directly 
+into the physical roll acceleration dynamics:
+
+\begin{equation}
+    \dot{p}
+    =
+    a_pp+b_au+d.
+\end{equation}
+
+Two types of disturbance are considered:
+
+\begin{itemize}
+    \item Persistent constant disturbance.
+    \item Temporary finite-duration disturbance.
+\end{itemize}
+
+
+\subsubsection{Constant Disturbance}
+
+In scenario S4, a constant positive disturbance 
+is introduced at $t=5\ \mathrm{s}$ and maintained 
+until the end of the 60-second simulation.
+
+The disturbance signal is
+
+\begin{equation}
+    d(t)=
+    \begin{cases}
+        0, & 0\leq t<5,\\
+        1.5, & 5\leq t\leq60.
+    \end{cases}
+\end{equation}
+
+The disturbance amplitude is expressed in 
+$\mathrm{rad/s^2}$.
+
+This scenario evaluates the ability of each 
+controller to reject persistent external 
+perturbations and eliminate steady-state 
+tracking errors.
+
+
+\subsubsection{Temporary Disturbance}
+
+In scenario S5, a temporary negative disturbance 
+is applied between $t=4\ \mathrm{s}$ and 
+$t=4.5\ \mathrm{s}$:
+
+\begin{equation}
+    d(t)=
+    \begin{cases}
+        -3, & 4\leq t<4.5,\\
+        0, & \text{otherwise}.
+    \end{cases}
+\end{equation}
+
+The simulation duration is 12 seconds.
+
+This scenario evaluates disturbance-induced 
+tracking deviations and the subsequent 
+recovery of the closed-loop system.
+
+
+\subsubsection{Disturbance-Specific Performance Metrics}
+
+The maximum disturbance-related tracking deviation 
+is calculated as
+
+\begin{equation}
+    e_{d,\max}
+    =
+    \max_{t\geq t_d}
+    |\phi_{\mathrm{ref}}(t)-\phi(t)|,
+\end{equation}
+
+where $t_d$ denotes the disturbance onset.
+
+The disturbance-related RMSE is evaluated 
+over the remaining simulation interval after 
+the disturbance is introduced.
+
+In addition, the disturbance recovery time 
+is determined using a fixed tracking error 
+band of
+
+\begin{equation}
+    |e(t)|\leq0.5^\circ.
+\end{equation}
+
+For a persistent disturbance, recovery time 
+is measured from the disturbance onset.
+
+For a temporary disturbance, recovery time 
+is measured from the instant at which the 
+disturbance is removed.
+
+If the tracking error does not remain within 
+the specified band for the remainder of the 
+simulation, the recovery time is reported 
+as infinite.
+
+The steady-state error estimate is obtained 
+from the absolute mean signed tracking error 
+over the final portion of the simulation.
+
+
+\subsubsection{Disturbance Rejection Results}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/disturbance_rejection.png}
+    \caption{Tracking errors and control inputs 
+    under constant and temporary disturbances}
+    \label{fig:disturbance_rejection_results}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:disturbance_rejection_results} 
+compares the tracking errors, applied control 
+inputs, and disturbance signals for the 
+constant and temporary disturbance scenarios.
+
+The resulting disturbance rejection metrics 
+are presented in 
+Table~\ref{tab:disturbance_rejection_metrics}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Disturbance rejection performance}
+    \label{tab:disturbance_rejection_metrics}
+    \small
+    \begin{tabular}{llcccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        & & Maximum & Disturbance & Steady & Recovery\\
+        Case & Method & Deviation & RMSE & Error & Time\\
+        & & (deg) & (deg) & (deg) & (s)\\
+        \midrule
+        S4 & LQR
+        & 0.7784 & 0.7766 & 0.7784 & $\infty$\\
+        
+        S4 & PID
+        & 0.7548 & 0.2409 & 0.0043 & 4.92\\
+        
+        S5 & LQR
+        & 1.5195 & 0.3333 & $\approx0$ & 0.22\\
+        
+        S5 & PID
+        & 0.8923 & 0.2562 & 0.1434 & 0.12\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+Under the constant disturbance, the standard 
+LQR controller exhibits a persistent tracking 
+error of approximately $0.7784^\circ$. Consequently, the LQR controller does not 
+recover to the specified $\pm0.5^\circ$ 
+tracking band within the simulation interval. In contrast, the integral action of the PID 
+controller substantially reduces the 
+persistent tracking error. For S4, the LQR and PID quadratic control efforts are 0.061739 and 0.060831 $\mathrm{rad^2\,s}$, respectively. In S5, the corresponding values are 0.029820 and 0.028806 $\mathrm{rad^2\,s}$.
+
+\subsubsection{Analytical Interpretation of Constant 
+Disturbance Tracking Error}
+
+The nonzero steady-state error of the standard 
+LQR controller can be explained analytically.
+
+At steady state under a constant disturbance,
+
+\begin{equation}
+    p_{\mathrm{ss}}=0
+\end{equation}
+
+and
+
+\begin{equation}
+    0=b_au_{\mathrm{ss}}+d.
+\end{equation}
+
+Consequently, the control input required to 
+balance the disturbance is
+
+\begin{equation}
+    u_{\mathrm{ss}}=-\frac{d}{b_a}.
+\end{equation}
+
+The LQR control law at zero roll rate is
+
+\begin{equation}
+    u_{\mathrm{ss}}
+    =
+    k_{\phi}
+    (\phi_{\mathrm{ref}}-\phi_{\mathrm{ss}}).
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    e_{\mathrm{ss}}
+    =
+    -\frac{d}{b_ak_{\phi}}.
+\end{equation}
+
+For $d=1.5\ \mathrm{rad/s^2}$,
+
+\begin{equation}
+    |e_{\mathrm{ss}}|
+    =
+    \frac{1.5}{
+        61.2478759\times1.802647
+    }.
+\end{equation}
+
+Converting the result to degrees yields
+
+\begin{equation}
+    \boxed{
+        |e_{\mathrm{ss}}|
+        \approx0.7784^\circ.
+    }
+\end{equation}
+
+The analytical prediction agrees with the 
+simulation result.
+
+This behavior is a structural consequence of 
+the absence of integral action in the 
+standard LQR tracking controller. The PID controller, on the other hand, can 
+generate a nonzero steady-state control input 
+through its integral state while substantially 
+reducing the roll-angle tracking error.
+
+Under the temporary disturbance, both controllers 
+recover successfully after the disturbance 
+is removed. The PID controller exhibits a smaller maximum 
+tracking deviation and a shorter recovery time 
+in the considered temporary disturbance scenario.
+
+
+
+\subsection{Measurement Noise Robustness}
+
+\subsubsection{Measurement Noise Model}
+
+To evaluate controller behavior under imperfect 
+state measurements, additive Gaussian noise is 
+introduced into both measured states.
+
+The measured state vector is defined as
+
+\begin{equation}
+    x_{\mathrm{measured},k}
+    =
+    x_k+v_k,
+\end{equation}
+
+where
+
+\begin{equation}
+    v_k=
+    \begin{bmatrix}
+        v_{\phi,k}\\
+        v_{p,k}
+    \end{bmatrix}.
+\end{equation}
+
+The roll-angle measurement noise is generated 
+according to
+
+\begin{equation}
+    v_{\phi,k}\sim\mathcal{N}
+    (0,\sigma_{\phi}^2),
+\end{equation}
+
+with
+
+\begin{equation}
+    \sigma_{\phi}=0.3^\circ.
+\end{equation}
+
+The roll-rate measurement noise is generated as
+
+\begin{equation}
+    v_{p,k}\sim\mathcal{N}
+    (0,\sigma_p^2),
+\end{equation}
+
+where
+
+\begin{equation}
+    \sigma_p=1.5^\circ/\mathrm{s}.
+\end{equation}
+
+The measurement noise is supplied to the 
+controllers without directly modifying the 
+true physical plant states.
+
+The performance metrics are calculated using 
+the true simulated states.
+
+
+\subsubsection{Monte Carlo Analysis}
+
+A total of 20 independent noise realizations 
+are generated for the nominal robustness 
+baseline scenario. The same noise realization is applied to both 
+controllers in each Monte Carlo trial, 
+providing a paired comparison. Independent random seeds are used across 
+the different trials to ensure reproducibility.
+
+
+\subsubsection{Control Input Total Variation}
+
+In addition to tracking accuracy and quadratic 
+control effort, the total variation of the 
+applied control input is evaluated.
+
+The input total variation is defined as
+
+\begin{equation}
+    \boxed{
+    \mathrm{TV}(u)
+    =
+    \sum_{k=1}^{N-1}|u_k-u_{k-1}|.
+    }
+\end{equation}
+
+In the implemented performance metric, the 
+applied control input is expressed in degrees.
+
+This metric quantifies the cumulative variation 
+of the aileron command over the simulation 
+interval. A lower total variation indicates smoother 
+control commands, although it does not directly 
+represent measured actuator wear or actual 
+energy consumption.
+
+
+\subsubsection{Monte Carlo Results}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/monte_carlo_noise_analysis.png}
+    \caption{Monte Carlo comparison of tracking error, 
+   control effort and control input variation}
+    \label{fig:noise_monte_carlo_results}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Statistical performance comparison 
+    under measurement noise}
+    \label{tab:noise_monte_carlo_results}
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Performance Metric & LQR & PID\\
+        \midrule
+        Mean RMSE (deg)
+        & \textbf{3.628625} & 3.652715\\
+
+        RMSE standard deviation (deg)
+        & \textbf{0.001018} & 0.001589\\
+
+        Worst-case RMSE (deg)
+        & \textbf{3.630502} & 3.655268\\
+
+        Mean effort ($\mathrm{rad^2\,s}$)
+        & \textbf{0.030195} & 0.030658\\
+
+        Mean RMS input (deg)
+        & \textbf{2.874077} & 2.896018\\
+
+        Mean input total variation (deg)
+        & \textbf{439.3427} & 655.6754\\
+
+        Total roll-angle violations
+        & 0 & 0\\
+
+        Total applied input violations
+        & 0 & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+Figure~\ref{fig:noise_monte_carlo_results} 
+presents the results obtained over the 20 
+paired measurement noise realizations. The statistical results are summarized in 
+Table~\ref{tab:noise_monte_carlo_results}.
+
+Both controllers maintain reference tracking 
+capability under the considered measurement 
+noise conditions. The LQR controller achieves a slightly lower 
+mean tracking RMSE and a lower standard 
+deviation across the Monte Carlo trials. A more pronounced difference is observed in 
+the total variation of the control input.
+
+The percentage reduction achieved by the LQR 
+controller is approximately
+
+\begin{equation}
+    \Delta_{\mathrm{TV}}
+    =
+    \left(
+        1-\frac{439.3427}{655.6754}
+    \right)\times100,
+\end{equation}
+
+which yields
+
+\begin{equation}
+    \boxed{
+        \Delta_{\mathrm{TV}}\approx33\%.
+    }
+\end{equation}
+
+The lower control input variation indicates 
+that the LQR controller generates smoother 
+aileron commands under the investigated 
+measurement noise conditions.
+
+This result is consistent with the lower 
+roll-rate feedback gain of the selected LQR 
+controller compared with the derivative 
+gain of the PID controller.
+
+
+
+\subsection{Multiple-Step Reference Tracking}
+
+\subsubsection{Time-Varying Reference Definition}
+
+In scenario S7, the controllers are evaluated 
+under a sequence of positive and negative 
+roll-angle commands.
+
+The purpose of this scenario is to investigate 
+the ability of each controller to follow 
+successive reference changes without 
+retuning the controller gains.
+
+The simulation duration is 16 seconds.
+
+The reference signal is defined as
+
+\begin{equation}
+    \phi_{\mathrm{ref}}(t)=
+    \begin{cases}
+        0^\circ, & 0\leq t<2,\\
+        20^\circ, & 2\leq t<5,\\
+        -25^\circ, & 5\leq t<9,\\
+        15^\circ, & 9\leq t<13,\\
+        0^\circ, & 13\leq t\leq16.
+    \end{cases}
+\end{equation}
+
+The resulting step sequence is
+
+\begin{equation}
+    0^\circ
+    \rightarrow20^\circ
+    \rightarrow-25^\circ
+    \rightarrow15^\circ
+    \rightarrow0^\circ.
+\end{equation}
+
+
+\subsubsection{Multiple-Step Tracking Results}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/multiple_step_tracking.png}
+    \caption{LQR and PID tracking responses under  positive and negative reference commands}
+    \label{fig:multiple_step_tracking_results}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:multiple_step_tracking_results} 
+illustrates the roll-angle response, roll rate, 
+applied aileron input, and tracking error 
+during multiple-step reference tracking. The settling time and percentage overshoot are calculated independently for each reference step.
+
+The resulting performance metrics are 
+presented in 
+Table~\ref{tab:multiple_step_tracking_results}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Individual step tracking performance}
+    \label{tab:multiple_step_tracking_results}
+    \small
+    \begin{tabular}{ccccccc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        & & & \multicolumn{2}{c}{Settling (s)}
+        & \multicolumn{2}{c}{Overshoot (\%)}\\
+        \cmidrule(lr){4-5}
+        \cmidrule(lr){6-7}
+        Time (s) & Ref. (deg) & Step (deg)
+        & LQR & PID & LQR & PID\\
+        \midrule
+        2  & 20  & 20
+        & 0.56 & 0.60 & $\approx0$ & 1.1972\\
+
+        5  & -25 & -45
+        & 0.72 & 0.80 & $\approx0$ & 0.2639\\
+
+        9  & 15  & 40
+        & 0.68 & 0.74 & $\approx0$ & 0.5010\\
+
+        13 & 0   & -15
+        & 0.54 & 0.64 & $\approx0$ & 0.4413\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The LQR controller achieves a shorter settling 
+time for all four reference transitions. Furthermore, its percentage overshoot remains negligible for every considered reference step. The PID controller also successfully follows 
+the time-varying reference commands, although 
+small overshoots are observed.
+
+The overall multiple-step tracking results 
+are presented in 
+Table~\ref{tab:multiple_step_overall_results}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Overall multiple-step tracking performance}
+    \label{tab:multiple_step_overall_results}
+    \begin{tabular}{lcc}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Performance Metric & LQR & PID\\
+        \midrule
+        Tracking RMSE (deg)
+        & \textbf{7.4011} & 7.4648\\
+
+        Final tracking error (deg)
+        & $\mathbf{\approx0}$ & 0.0579\\
+
+        Control effort ($\mathrm{rad^2\,s}$)
+        & 0.115203 & \textbf{0.111860}\\
+
+        Saturation duration (s)
+        & 0.76 & 0.76\\
+
+        Roll-angle violations
+        & 0 & 0\\
+
+        Applied input violations
+        & 0 & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+The LQR controller achieves a slightly lower 
+overall tracking RMSE, while the PID controller 
+requires less quadratic control effort. Both controllers satisfy the actuator and 
+roll-angle constraints during all considered 
+reference transitions.
+
+
+\subsection{Overall Constraint Verification}
+
+The sampled roll-angle and applied aileron 
+constraints are monitored throughout all 
+robustness simulations. The results indicate that neither controller 
+produces a sampled roll-angle violation or 
+applied aileron violation in any of the 32 
+considered scenarios.
+
+Consequently, the total number of recorded 
+constraint violations across the 64 
+closed-loop robustness simulations is zero. This result establishes constraint compliance 
+for the investigated simulation conditions, 
+rather than a formal guarantee of constraint 
+satisfaction for all possible operating conditions.
+
+
+\subsection{Storage of Robustness Results}
+
+The complete simulation histories, scenario 
+definitions, controller gains, and performance 
+metrics are stored in
+
+\begin{center}
+    \path{results/robustness_results.mat}.
+\end{center}
+
+In addition, the following summary files 
+are generated:
+
+\begin{itemize}
+    \item \path{results/robustness_summary.csv}.
+    \item \path{results/noise_monte_carlo_summary.csv}.
+    \item \path{results/multiple_step_summary.csv}.
+\end{itemize}
+
+These files provide reproducible numerical 
+records of the robustness evaluation.
+
+
+
+\section{Three-Dimensional UAV Visualization}
+
+The MATLAB script \path{scripts/run_uav_animation.m} visualizes the previously stored S7 responses of both controllers without performing an additional physical simulation.
+
+\subsection{UAV Geometry and Roll Transformation}
+
+The three-dimensional UAV representation 
+consists of geometric surfaces representing 
+the fuselage, wings, tail, and movable 
+aileron surfaces.
+
+The roll motion is visualized using a 
+rotation about the longitudinal body axis.
+
+The roll rotation matrix is
+
+\begin{equation}
+    R_x(\phi)=
+    \begin{bmatrix}
+        1&0&0\\
+        0&\cos\phi&-\sin\phi\\
+        0&\sin\phi&\cos\phi
+    \end{bmatrix}.
+\end{equation}
+
+The corresponding homogeneous transformation 
+is expressed as
+
+\begin{equation}
+    T_x(\phi)=
+    \begin{bmatrix}
+        1&0&0&0\\
+        0&\cos\phi&-\sin\phi&0\\
+        0&\sin\phi&\cos\phi&z_{\mathrm{offset}}\\
+        0&0&0&1
+    \end{bmatrix}.
+\end{equation}
+
+The transformation matrix is updated using 
+the simulated roll angle at each animation 
+frame.
+
+The aircraft geometry is grouped using 
+MATLAB graphical transformation objects, 
+allowing the complete aircraft representation 
+to rotate consistently with the simulated 
+roll motion.
+
+
+\subsection{Aileron Surface Animation}
+
+The aileron surfaces are updated independently 
+according to the simulated applied control input. The two aileron surfaces deflect in opposite 
+directions to illustrate the differential 
+aileron motion associated with roll control.The aileron geometry is updated using 
+the applied deflection $\delta_a$, rather 
+than the unsaturated controller command.
+
+Therefore, the visualization remains consistent 
+with the actuator saturation implemented in 
+the physical simulation.
+
+
+\subsection{Animation Configuration}
+
+The animation displays both controllers 
+simultaneously using the same reference 
+sequence.
+
+The visualization includes
+
+\begin{itemize}
+    \item Three-dimensional aircraft roll orientation.
+    \item Applied aileron surface deflections.
+    \item Desired roll orientation.
+    \item Instantaneous tracking error.
+    \item Actuator saturation status.
+    \item Reference tracking history.
+    \item Applied control input history.
+\end{itemize}
+
+The animation is generated at 20 frames per 
+second using the stored simulation samples and  outputs include GIF and video 
+representations, which are stored in the 
+\path{animations/} directory.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]
+    {figures/uav_animation_snapshot.png}
+    \caption{3-D visualization of the 
+    DMDc-based LQR and PID controllers}
+    \label{fig:uav_animation_visualization}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:uav_animation_visualization} 
+presents a representative animation frame 
+illustrating the comparison between the two 
+controller responses. The visualization provides an intuitive 
+interpretation of the simulated roll dynamics, 
+but does not represent a complete six-degree-of-freedom 
+aircraft flight simulation.
+
+The full animation and MATLAB implementation 
+are available in the project repository:
+
+\begin{center}
+    \url{https://github.com/hpul04/DMDc_UAV_Roll_Control}
+\end{center}
+
+
+
+
+\section{Results and Discussion}
+
+The full-rank DMDc model reconstructs the simulated dynamics to numerical precision. Validation shows that high retained singular-value energy alone is insufficient for accurate long-term prediction.
+
+\subsection{Controller Performance Trade-Offs}
+
+The DMDc-based LQR and conventional PID 
+controllers exhibit different performance 
+advantages depending on the operating 
+scenario.
+
+\begin{itemize}
+    \item The LQR controller provides faster and 
+nearly overshoot-free nominal tracking. It also achieves lower tracking RMSE across 
+all investigated physical parameter 
+configurations and provides shorter settling 
+times during multiple-step reference tracking.
+    \item Under measurement noise, the LQR controller 
+produces approximately $33\%$ less mean 
+control input total variation than the 
+PID controller.
+    \item The conventional PID controller, on the other 
+hand, generally requires slightly less 
+quadratic control effort under nominal 
+and parameter uncertainty conditions. Its integral action provides a significant 
+advantage when rejecting persistent external 
+disturbances.
+\end{itemize}
+
+The principal comparative observations 
+are summarized in 
+Table~\ref{tab:overall_controller_findings}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Summary of the principal controller 
+    performance observations}
+    \label{tab:overall_controller_findings}
+    \small
+    \begin{tabular}{p{0.63\linewidth}l}
+        \toprule
+        \rowcolor{ReportTableHeader}
+        Performance Criterion & Observed Advantage\\
+        \midrule
+        Nominal tracking RMSE & LQR\\
+        Nominal settling time and overshoot & LQR\\
+        Tracking RMSE under parameter uncertainty & LQR\\
+        Nominal and parameter uncertainty control effort & PID\\
+        Persistent disturbance rejection & PID\\
+        Temporary disturbance deviation and recovery & PID\\
+        Control input smoothness under measurement noise & LQR\\
+        Multiple-step tracking settling time & LQR\\
+        Sampled physical constraint compliance & Both\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+Therefore, the obtained results do not 
+establish universal superiority of one 
+controller over the other. Instead, they demonstrate the distinct 
+advantages and limitations associated 
+with optimal state feedback and 
+conventional integral feedback control.
+
+
+\subsection{Limitations of the Study}
+
+Although the obtained results demonstrate 
+the applicability of the proposed methodology 
+within the considered simulation environment, 
+several limitations should be acknowledged.
+
+First, the physical plant is represented 
+using a reduced-order linear roll model 
+at a constant nominal airspeed. The coupling between roll, pitch, yaw, 
+and translational aircraft dynamics is 
+not represented.
+
+Second, the DMDc model is identified 
+using synthetic, noise-free, full-state 
+measurements rather than actual flight 
+data. Consequently, the obtained near-numerical-precision 
+prediction errors should not be interpreted 
+as representative of practical aircraft 
+identification accuracy.
+
+Third, the actuator model includes 
+amplitude saturation but does not 
+represent actuator dynamics, mechanical 
+rate limitations, or actuator delays.
+
+Fourth, the investigated parameter 
+uncertainties, disturbances, and noise 
+levels represent illustrative simulation 
+conditions rather than experimentally 
+identified flight conditions.
+
+\begin{thebibliography}{9}
+\bibitem{proctor2016dmdc} J. L. Proctor, S. L. Brunton, and J. N. Kutz, ``Dynamic Mode Decomposition with Control,'' \textit{SIAM Journal on Applied Dynamical Systems}, vol. 15, no. 1, pp. 142--161, 2016. \url{https://doi.org/10.1137/15M1013857}
+
+\bibitem{beard2012uav} R. W. Beard and T. W. McLain, \textit{Small Unmanned Aircraft: Theory and Practice}. Princeton University Press, 2012.
+
+\bibitem{project_repository} H. Pul and Z. A. Doğan, \textit{Data-Driven Identification and LQR Control of Fixed-Wing UAV Roll Dynamics}, 2026. \url{https://github.com/hpul04/DMDc_UAV_Roll_Control}
+\end{thebibliography}
+
+\clearpage
+\appendix
+\input{appendices/ai_prompt_log}
+
+\end{document}

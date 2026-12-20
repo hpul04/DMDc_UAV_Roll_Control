@@ -19,9 +19,10 @@ Table~\ref{tab:ai-prompt-log} summarizes the representative interactions and the
 
 \begin{landscape}
 \begingroup
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.22}
+\setstretch{1.00}
+\renewcommand{\arraystretch}{1.08}
 \setcounter{table}{0}
 \renewcommand{\thetable}{\thesection.\arabic{table}}
 \renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
@@ -61,13 +62,12 @@ Table~\ref{tab:ai-prompt-log} summarizes the representative interactions and the
 16 & Parameter Uncertainty & How can $\pm20\%$ uncertainty in roll damping and control effectiveness be simulated? & Explained parameter perturbation, combined uncertainty cases, and fixed-gain comparison strategies. & Executed nine nominal and uncertain parameter cases for each controller. \\
 17 & Disturbance Rejection & How can constant and temporary external disturbances be introduced and evaluated? & Suggested disturbance profiles, recovery time definitions, and steady-state error interpretation methods. & Performed disturbance simulations and evaluated controller responses. \\
 18 & Measurement Noise & How can a fair Monte Carlo measurement noise robustness analysis be conducted? & Explained Gaussian noise generation, paired noise realizations, reproducible random seeds, and statistical performance evaluation. & Executed 20 Monte Carlo trials for each controller and evaluated tracking performance and control input variation. \\
-19 & Multiple-Step Reference Tracking & How can controller performance be evaluated under multiple-step roll reference commands? & Suggested reference trajectory design, segment-based settling time calculations, and overshoot definitions. & Implemented the reference trajectory and evaluated individual tracking responses. \\
-20 & Results Interpretation & How should the differences between LQR and PID performance be interpreted mathematically and physically? & Assisted in interpreting tracking accuracy, disturbance rejection, control effort, noise sensitivity, and robustness results. & Generated MATLAB simulation results and reviewed the comparative performance of both controllers. \\
-21 & Physical Animation & How can a three-dimensional fixed-wing UAV animation be synchronized with actual MATLAB simulation data? & Provided aircraft geometry construction methods, rotation matrix formulations, visualization techniques, and animation code examples. & Integrated and executed the physical animation using simulated roll angles, roll rates, reference commands, and aileron inputs. \\
-22 & Animation Debugging & How can overlapping information text, aircraft geometry, and reference lines be corrected in the MATLAB animation? & Suggested figure layout modifications, annotation positioning, and coordinate transformation improvements. & Applied visualization modifications and inspected the generated animation frames. \\
-23 & Video Export & How can MATLAB animation outputs be exported as compact GIF and MP4 files? & Provided guidance on MATLAB VideoWriter, GIF generation, FFmpeg commands, and H.264 video encoding. & Configured animation export settings and worked on video conversion and file size reduction. \\
-24 & Repository Organization & How should the MATLAB project files be organized to improve readability and reproducibility? & Suggested a repository hierarchy, MATLAB path configuration, setup scripts, and a sequential execution pipeline. & Organized the source files into functional directories and integrated the project execution scripts. \\
-25 & Technical Documentation & How can the project be documented for a public GitHub repository and an academic technical report? & Assisted with README organization, workflow diagrams, technical writing, reference formatting, and report drafting. & Participated in preparing and adapting the project documentation. \\
+19 & Results Interpretation & How should the differences between LQR and PID performance be interpreted mathematically and physically? & Assisted in interpreting tracking accuracy, disturbance rejection, control effort, noise sensitivity, and robustness results. & Generated MATLAB simulation results and reviewed the comparative performance of both controllers. \\
+20 & Physical Animation & How can a three-dimensional fixed-wing UAV animation be synchronized with actual MATLAB simulation data? & Provided aircraft geometry construction methods, rotation matrix formulations, visualization techniques, and animation code examples. & Integrated and executed the physical animation using simulated roll angles, roll rates, reference commands, and aileron inputs. \\
+21 & Animation Debugging & How can overlapping information text, aircraft geometry, and reference lines be corrected in the MATLAB animation? & Suggested figure layout modifications, annotation positioning, and coordinate transformation improvements. & Applied visualization modifications and inspected the generated animation frames. \\
+22 & Video Export & How can MATLAB animation outputs be exported as compact GIF and MP4 files? & Provided guidance on MATLAB VideoWriter, GIF generation, FFmpeg commands, and H.264 video encoding. & Configured animation export settings and worked on video conversion and file size reduction. \\
+23 & Repository Organization & How should the MATLAB project files be organized to improve readability and reproducibility? & Suggested a repository hierarchy, MATLAB path configuration, setup scripts, and a sequential execution pipeline. & Organized the source files into functional directories and integrated the project execution scripts. \\
+24 & Technical Documentation & How can the project be documented for a public GitHub repository and an academic technical report? & Assisted with README organization, workflow diagrams, technical writing, reference formatting, and report drafting. & Participated in preparing and adapting the project documentation. \\
 \end{longtable}
 \endgroup
 \end{landscape}
