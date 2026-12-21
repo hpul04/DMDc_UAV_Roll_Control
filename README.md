@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <em>DMDc-based LQR vs conventional PID under multiple-step roll reference commands.</em>
+  <em>DMDc-based LQR vs conventional PID under multiple-step roll reference commands</em>
 </p>
 
 A MATLAB implementation of **Dynamic Mode Decomposition with control (DMDc)** for identifying fixed-wing UAV roll dynamics from input–state data, designing a Linear Quadratic Regulator (LQR), and comparing its performance against a conventional PID controller.
